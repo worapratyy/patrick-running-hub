@@ -458,13 +458,13 @@
           "km": "4-15",
           "pace": "5:36-5:40",
           "hr": "158-166",
-          "cue": "Lock in. Gel at km 7 and 14. Cadence 168+. KM 10 CHECK (see rule)."
+          "cue": "Lock in. Gel at km 6 and 11. Cadence 168+. KM 10 CHECK (see rule)."
         },
         {
           "km": "16-19",
           "pace": "hold",
           "hr": "up to 172",
-          "cue": "Hold the pace, let HR rise."
+          "cue": "Last gel at km 16. Hold the pace, let HR rise."
         },
         {
           "km": "20-21.1",
