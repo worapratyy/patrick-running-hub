@@ -4,299 +4,130 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Patrick — Running Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" crossorigin="anonymous"></script>
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="hub.css?v=1" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" crossorigin="anonymous"></script>
 <style>
-/* Same tokens as training-plan.html so the two pages read as one product */
-:root{
-  --bg:#09090b; --s1:#111113; --s2:#18181b; --s3:#222226;
-  --border:#27272a; --border2:#3f3f46;
-  --text:#e4e4e7; --muted:#71717a; --muted2:#a1a1aa;
-  --green:#00e5a0; --blue:#3b82f6; --purple:#a855f7; --orange:#f97316; --teal:#22d3ee; --red:#ef4444; --gold:#f5c842;
-  --c-easy:var(--green); --c-tempo:var(--blue); --c-long:var(--purple); --c-shakeout:var(--teal); --c-race:var(--orange); --c-rest:var(--muted);
-  --mono:'Space Mono',monospace; --r:14px;
-  --hdr:rgba(9,9,11,.9); --glow1:rgba(0,229,160,.10); --glow2:rgba(168,85,247,.08);
-  --err-bg:rgba(239,68,68,.1); --err-bd:rgba(239,68,68,.4); --err-tx:#fca5a5;
-  color-scheme:dark;
-}
-/* Light theme: follows the OS unless the toggle picked one */
-@media (prefers-color-scheme:light){ :root:not([data-theme="dark"]){
-  --bg:#f5f5f2; --s1:#ffffff; --s2:#f0f0ec; --s3:#e4e4df; --border:#e2e2dc; --border2:#cfcfc8;
-  --text:#18181b; --muted:#6b6b73; --muted2:#4b4b53;
-  --green:#059669; --blue:#2563eb; --purple:#7c3aed; --orange:#ea580c; --teal:#0891b2; --red:#dc2626; --gold:#b45309;
-  --hdr:rgba(245,245,242,.88); --glow1:rgba(5,150,105,.08); --glow2:rgba(124,58,237,.06);
-  --err-bg:#fef2f2; --err-bd:#fca5a5; --err-tx:#991b1b; color-scheme:light;
-}}
-:root[data-theme="light"]{
-  --bg:#f5f5f2; --s1:#ffffff; --s2:#f0f0ec; --s3:#e4e4df; --border:#e2e2dc; --border2:#cfcfc8;
-  --text:#18181b; --muted:#6b6b73; --muted2:#4b4b53;
-  --green:#059669; --blue:#2563eb; --purple:#7c3aed; --orange:#ea580c; --teal:#0891b2; --red:#dc2626; --gold:#b45309;
-  --hdr:rgba(245,245,242,.88); --glow1:rgba(5,150,105,.08); --glow2:rgba(124,58,237,.06);
-  --err-bg:#fef2f2; --err-bd:#fca5a5; --err-tx:#991b1b; color-scheme:light;
-}
-@media (prefers-color-scheme:light){ :root:not([data-theme="dark"]) .card{box-shadow:0 1px 2px rgba(0,0,0,.04)} }
-:root[data-theme="light"] .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font:14px/1.5 'Outfit',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;top:0;left:0;right:0;height:2px;z-index:200;background:linear-gradient(90deg,var(--green),var(--blue),var(--purple))}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:radial-gradient(900px 420px at 12% -10%,var(--glow1),transparent 60%),radial-gradient(700px 380px at 95% 0%,var(--glow2),transparent 60%)}
-a{color:inherit;text-decoration:none}
-.mono{font-family:var(--mono)}
-.muted{color:var(--muted)} .muted2{color:var(--muted2)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:start}
+.hero .bib{transform:rotate(1.4deg);transition:transform .25s} .hero .bib:hover{transform:none}
+.more{margin-top:14px;display:grid;gap:8px} .more a{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)} .more .num{font-size:24px;min-width:44px} .more small{color:var(--mute);margin-left:auto}
+.state{display:flex;gap:10px;align-items:baseline;margin:24px 0 0;font-weight:600} .state span{font-weight:400;color:var(--dim)}
+.today .notes{margin-top:22px}
+.go{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:baseline;margin-top:26px} .go .nx{color:var(--dim)} .go .nx b{color:var(--text);font-weight:600}
+.wkk{font-size:30px} .wkk i{font:500 15px var(--body);color:var(--mute)}
 
-/* header — mirrors training plan */
-.hdr{position:sticky;top:2px;z-index:100;height:54px;background:var(--hdr);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 20px}
-.brand{font:700 13px var(--mono);color:var(--green);letter-spacing:.04em;white-space:nowrap}
-.nav{display:flex;gap:2px}
-.nav a{font-size:13px;color:var(--muted2);padding:6px 11px;border-radius:7px;white-space:nowrap}
-.nav a:hover{color:var(--text);background:var(--s2)}
-.nav a.on{color:var(--text);background:var(--s2);box-shadow:inset 0 0 0 1px var(--border)}
-.sp{flex:1}
-.sync{font:11px var(--mono);color:var(--muted);white-space:nowrap}
-.sync i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
-.btn{font:500 12px 'Outfit';color:var(--muted2);background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
-.btn:hover{color:var(--text);border-color:var(--border2)} .btn:disabled{opacity:.5;cursor:wait}
+.last{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 56px;padding:26px 28px;align-items:center}
+.last h3{font-weight:600;font-size:18px} .last .sub{color:var(--dim);font-size:14px;margin:2px 0 20px}
+.last .facts{gap:14px 34px}
 
-.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px}
-.eyebrow{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.eyebrow .ln{flex:1;height:1px;background:var(--border)}
-.sec{margin-top:26px}
-.grid{display:grid;gap:14px}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--text)}
+.kp>div{padding:18px 16px 0 0} .kp>div+div{border-left:1px solid var(--line);padding-left:18px}
+.kp .l{font-weight:600;font-size:14px} .kp .num{font-size:52px;margin:10px 0 6px} .kp .num i{font:500 17px var(--body);color:var(--dim);margin-left:3px} .kp .s{font-size:13px;color:var(--mute)}
 
-/* reveal */
-@media (prefers-reduced-motion:no-preference){.rv{animation:rv .5s cubic-bezier(.2,.7,.2,1) backwards}}
-@keyframes rv{from{opacity:0;transform:translateY(8px)}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px} .ch{padding:22px 22px 16px;min-width:0} .ch.w{grid-column:1/-1}
+.ch h3{font-weight:600;font-size:16px} .ch p{font-size:13px;color:var(--mute);margin:2px 0 16px} .cv{position:relative;height:240px}
 
-/* ── HERO ── */
-.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
-.today{position:relative;overflow:hidden;padding:24px 24px 22px}
-.today::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc,var(--muted))}
-.today .when{font:700 11px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
-.today .type{display:inline-block;font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);background:color-mix(in srgb,var(--tc) 10%,transparent);padding:3px 9px;border-radius:99px;margin:12px 0 10px}
-.today h2{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:7px 11px}
-.chip small{display:block;font:700 9px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
-.chip b{font:700 15px var(--mono)}
-.today .notes{color:var(--muted2);margin-top:14px;font-size:13.5px;white-space:pre-line;max-width:70ch;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.today .done{margin-top:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--green) 8%,var(--s2));border:1px solid color-mix(in srgb,var(--green) 30%,var(--border))}
-.today .done.warn{background:color-mix(in srgb,var(--orange) 8%,var(--s2));border-color:color-mix(in srgb,var(--orange) 35%,var(--border))}
-.today .done b{font:700 14px var(--mono)}
-.today .lnk{display:inline-block;margin-top:16px;font-size:13px;color:var(--green)}
-.today .lnk:hover{text-decoration:underline}
-.next{margin-top:16px;border-top:1px dashed var(--border);padding-top:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+table{width:100%;border-collapse:collapse} th{font-weight:500;font-size:13px;color:var(--mute);text-align:left;padding:0 14px 9px 0;border-bottom:2px solid var(--text)}
+td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} td:last-child,th:last-child{padding-right:0}
+th.r,td.r{text-align:right} .rt td{white-space:nowrap} .rt tbody tr:hover td{background:var(--panel)}
+.rt td.ses{white-space:normal} .rt .ses i{display:inline-block;width:14px;height:5px;border-radius:1px;background:var(--tc);margin-right:9px;vertical-align:2px}
+.cmp td:first-child{color:var(--dim)} .cmp td.v{font-weight:600} .cmp .up{color:var(--ok)} .cmp .down{color:var(--warn)}
+.pb{display:flex;align-items:baseline;gap:18px;padding:13px 0;border-bottom:1px solid var(--line)} .pb:first-child{border-top:2px solid var(--text)}
+.pb .l{width:92px;font-weight:600} .pb .num{font-size:36px} .pb .num i{font:500 14px var(--body);color:var(--mute)} .pb .s{margin-left:auto;text-align:right;font-size:13px;color:var(--mute);line-height:1.4}
 
-.races{display:flex;flex-direction:column;gap:10px}
-.race-main{padding:22px 22px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--orange) 14%,var(--s1)),var(--s1) 60%);border-color:color-mix(in srgb,var(--orange) 35%,var(--border))}
-.race-main .big{font:700 64px/1 var(--mono);letter-spacing:-.04em;color:var(--orange)}
-.race-main .big small{font:700 13px var(--mono);color:var(--muted2);letter-spacing:0;margin-left:6px}
-.race-main h3{font-size:18px;margin-top:10px;line-height:1.25}
-.race-main .tgt{color:var(--muted2);font-size:13px;margin-top:4px}
-.race-mini{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 16px}
-.race-mini .d{font:700 20px var(--mono);color:var(--rc,var(--purple));min-width:44px}
-.race-mini .n{font-weight:600;font-size:13.5px;line-height:1.25}
-.race-mini .t{font-size:12px;color:var(--muted)}
-.race-mini .dt{font:11px var(--mono);color:var(--muted)}
-
-/* ── WEEK STRIP ── */
-.weekhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.weekhd h3{font-size:16px} .weekhd .km{font:700 14px var(--mono)}
-.prog{height:6px;border-radius:99px;background:var(--s3);overflow:hidden;margin-bottom:14px}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));border-radius:99px;transition:width .8s ease}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.day{display:block;background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:10px 10px 11px;min-height:118px;position:relative;transition:border-color .15s,transform .15s}
-.day:hover{border-color:var(--border2);transform:translateY(-1px)}
-.day .dn{font:700 10px var(--mono);letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between}
-.day .bar{height:3px;border-radius:2px;background:var(--tc);margin:8px 0 8px;opacity:.9}
-.day .nm{font-size:12.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.day .pk{font:11px var(--mono);color:var(--muted);margin-top:4px}
-.day .ac{font:700 11px var(--mono);margin-top:6px;color:var(--green)}
-.day.rest .nm{color:var(--muted);font-weight:500}
-.day.today{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 0 24px -8px var(--green)}
-.day.past{opacity:.62} .day.past:hover{opacity:1}
-.day.miss .ac{color:var(--red)}
-.st{font-size:12px}
-
-/* ── KPIs ── */
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.kpi{padding:16px 18px}
-.kpi .l{font:700 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.kpi .v{font:700 28px/1.1 var(--mono);margin-top:8px;letter-spacing:-.03em}
-.kpi .v sup{font-size:11px;color:var(--muted2);margin-left:2px}
-.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
-
-/* last run */
-.lr{display:flex;flex-wrap:wrap;gap:0;padding:0;overflow:hidden}
-.lr > div{flex:1;min-width:120px;padding:16px 18px;border-right:1px solid var(--border)}
-.lr > div:last-child{border-right:0}
-.lr .l{font:700 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.lr .v{font:700 19px var(--mono);margin-top:6px}
-.lr .s{font-size:12px;color:var(--muted)}
-.lr .first{flex:1.6;background:var(--s2)}
-.tag{display:inline-block;font:700 9.5px var(--mono);letter-spacing:.06em;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:2px;background:var(--s3);color:var(--muted2)}
-
-/* PRs */
-.prs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.pr .l{font:700 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.pr .v{font:700 26px var(--mono);color:var(--purple);margin-top:8px;letter-spacing:-.03em}
-.pr .v span{font-size:11px;color:var(--muted)}
-.pr .s{font-size:12px;color:var(--muted2);margin-top:2px} .pr .d{font:11px var(--mono);color:var(--muted)}
-
-/* charts */
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ch h3{font-size:14px;font-weight:600} .ch p{font-size:12px;color:var(--muted);margin:2px 0 14px}
-.cv{position:relative;height:230px}
-
-/* table */
-.tbl{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{font:700 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 10px 0;border-bottom:1px solid var(--border2)}
-td{padding:10px 12px 10px 0;border-bottom:1px solid var(--border);white-space:nowrap}
-tr:last-child td{border-bottom:0} tbody tr:hover td{background:var(--s2)}
-td.n{font-family:var(--mono);font-size:12.5px}
-td .pl{display:inline-flex;align-items:center;gap:6px;color:var(--muted2)}
-td .pl i{width:7px;height:7px;border-radius:50%;background:var(--tc)}
-.ok{color:var(--green)} .hi{color:var(--orange)}
-
-/* summary */
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
-.sum > div{padding:14px 16px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
-.sum > div:nth-child(4n){border-right:0}
-.sum > div:nth-last-child(-n+4){border-bottom:0}
-.sum .l{font:700 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.sum .v{font:700 17px var(--mono);margin-top:6px}
-.sum .s{font-size:12px;color:var(--muted);margin-top:2px}
-.up{color:var(--green)} .dn{color:var(--red)}
-
-#overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:12px;z-index:300;font:12px var(--mono);color:var(--muted)}
-#overlay i{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--green);animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-#err{display:none;margin-bottom:14px;padding:12px 16px;border-radius:10px;background:var(--err-bg);border:1px solid var(--err-bd);color:var(--err-tx);font-size:13px}
-.foot{margin-top:30px;font:11px var(--mono);color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:14px}
-.foot a{color:var(--muted2)} .foot a:hover{color:var(--green)}
-
-@media(max-width:1000px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}.prs{grid-template-columns:repeat(2,1fr)}.sum{grid-template-columns:repeat(2,1fr)}.sum>div:nth-child(4n){border-right:1px solid var(--border)}.sum>div:nth-child(2n){border-right:0}.sum>div:nth-last-child(-n+4){border-bottom:1px solid var(--border)}.sum>div:nth-last-child(-n+2){border-bottom:0}}
-@media(max-width:760px){.g2{grid-template-columns:1fr}.days{grid-template-columns:repeat(4,1fr)}.nav a:not(.keep){display:none}.sync{display:none}}
-@media(max-width:520px){.wrap{padding:16px 16px 50px}.hdr{padding:0 16px}.kpis{grid-template-columns:repeat(2,1fr)}.days{grid-template-columns:repeat(2,1fr)}.today h2{font-size:24px}.race-main .big{font-size:52px}.lr>div{min-width:50%;border-bottom:1px solid var(--border)}}
+#overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:300;color:var(--dim)}
+#err{display:none;margin-bottom:20px;padding:12px 16px;border-radius:10px;border:1px solid var(--bad);color:var(--bad)}
+@media(max-width:1000px){.hero{grid-template-columns:1fr;gap:36px} .hero .bib{max-width:380px;transform:none} .last{grid-template-columns:1fr} .two{grid-template-columns:1fr;gap:44px}
+  .kp{grid-template-columns:repeat(6,1fr)} .kp>div{grid-column:span 2} .kp>div:nth-child(n+4){grid-column:span 3;margin-top:22px} .kp>div:nth-child(4){border-left:0;padding-left:0}}
+@media(max-width:760px){.g2{grid-template-columns:1fr} .hero .bib{max-width:none} .last{padding:20px 18px} .ch{padding:18px 14px 12px}
+  .kp{grid-template-columns:1fr 1fr} .kp>div,.kp>div:nth-child(n+4){grid-column:auto;margin-top:0;padding:16px 0 4px;border-left:0} .kp>div:nth-child(even){padding-left:16px;border-left:1px solid var(--line)} .kp .num{font-size:42px}
+  .rt .c{display:none} td,th{padding-right:10px} .rt{font-size:14px}}
 </style>
 </head>
 <body>
-<div id="overlay"><i></i>loading runs + plan…</div>
+<div id="overlay">Loading runs and plan…</div>
 
-<header class="hdr">
-  <div class="brand">PATRICK · RUN</div>
+<header class="hdr"><div class="hdr-in">
+  <a class="brand" href="index.html">Patrick <b>runs</b></a>
   <nav class="nav">
     <a href="index.html" class="on">Dashboard</a>
-    <a href="training-plan.html" class="keep">Training plan</a>
-    <a href="https://worapratyy.github.io/patrick-race-hub/" target="_blank" rel="noopener">Race hub ↗</a>
-    <a href="workflow.html">Stack</a>
+    <a href="training-plan.html">Plan</a>
+    <a class="x" href="https://worapratyy.github.io/patrick-race-hub/" target="_blank" rel="noopener">Race hub ↗</a>
+    <a class="x" href="workflow.html">Stack</a>
   </nav>
   <div class="sp"></div>
-  <div class="sync" id="sync"><i></i>—</div>
-  <button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch light or dark mode" title="Light / dark">◐</button>
-  <button class="btn" id="syncBtn" onclick="boot()">↻ Refresh</button>
-</header>
+  <div class="sync" id="sync"></div>
+  <button class="ib" onclick="HUB.toggleTheme()" aria-label="Switch light or dark mode" title="Light / dark">◐</button>
+  <button class="ib" id="syncBtn" onclick="boot()" aria-label="Refresh">↻<span class="tx">Refresh</span></button>
+</div></header>
 
 <main class="wrap">
   <div id="err"></div>
-
-  <!-- HERO: today's session + races -->
   <section class="hero">
-    <div class="card today rv" id="today"></div>
-    <div class="races rv" style="animation-delay:.08s" id="races"></div>
+    <div class="today rv" id="today"></div>
+    <div class="rv" style="animation-delay:.1s" id="races"></div>
   </section>
 
-  <!-- THIS WEEK vs PLAN -->
-  <section class="sec rv" style="animation-delay:.14s">
-    <div class="eyebrow">This week vs plan<span class="ln"></span><a href="training-plan.html" class="muted2" style="letter-spacing:.06em">full plan →</a></div>
-    <div class="card">
-      <div class="weekhd"><h3 id="wkTitle">—</h3><span class="km" id="wkKm">—</span></div>
-      <div class="prog"><i id="wkBar" style="width:0"></i></div>
-      <div class="days" id="days"></div>
-    </div>
+  <section class="sec rv" style="animation-delay:.18s">
+    <div class="sh"><h2>This week</h2><p id="wkTitle"></p><div class="r num wkk" id="wkKm"></div></div>
+    <div class="wk" id="days"></div>
   </section>
 
-  <!-- LAST RUN -->
-  <section class="sec rv" style="animation-delay:.2s">
-    <div class="eyebrow">Last run<span class="ln"></span></div>
-    <div class="card lr" id="lr"></div>
-  </section>
-
-  <!-- KPIs -->
-  <section class="sec rv" style="animation-delay:.24s">
-    <div class="eyebrow">Season<span class="ln"></span></div>
-    <div class="kpis" id="kpis"></div>
-  </section>
-
-  <!-- CHARTS -->
   <section class="sec">
-    <div class="eyebrow">Trends<span class="ln"></span></div>
+    <div class="sh"><h2>Last run</h2></div>
+    <div class="panel last" id="lr"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><h2>Season so far</h2></div>
+    <div class="kp" id="kpis"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><h2>Trends</h2></div>
     <div class="g2">
-      <div class="card ch"><h3>Weekly volume</h3><p id="wkSub">Actual km · dashed outline = planned km</p><div class="cv"><canvas id="cWeekly"></canvas></div></div>
-      <div class="card ch"><h3>Heart rate</h3><p>Avg bpm per run · band = Zone 2 (136–151)</p><div class="cv"><canvas id="cHR"></canvas></div></div>
-    </div>
-    <div class="card ch" style="margin-top:14px"><h3>Pace</h3><p>min/km · lower is faster · dashed = 4-run rolling average</p><div class="cv"><canvas id="cPace"></canvas></div></div>
-  </section>
-
-  <!-- RECENT RUNS -->
-  <section class="sec">
-    <div class="eyebrow">Recent runs vs planned session<span class="ln"></span></div>
-    <div class="card tbl">
-      <table><thead><tr><th>Date</th><th>Run</th><th>Planned</th><th>Dist</th><th>Pace</th><th>HR</th><th>Cadence</th><th>Time</th></tr></thead><tbody id="rt"></tbody></table>
+      <div class="panel ch w"><h3>Weekly volume</h3><p>Solid bars are km run, outlines are km planned</p><div class="cv"><canvas id="cWeekly"></canvas></div></div>
+      <div class="panel ch"><h3>Heart rate</h3><p>Average per run, last 90 days. The band is Zone 2</p><div class="cv"><canvas id="cHR"></canvas></div></div>
+      <div class="panel ch"><h3>Pace</h3><p>Min/km, higher is faster. The dashed line is a 4-run average</p><div class="cv"><canvas id="cPace"></canvas></div></div>
     </div>
   </section>
 
-  <!-- 4-week summary -->
   <section class="sec">
-    <div class="eyebrow">Last 4 weeks vs previous 4<span class="ln"></span></div>
-    <div class="card sum" style="padding:0" id="sum"></div>
+    <div class="sh"><h2>Recent runs</h2><p>Against the session planned that day</p></div>
+    <table class="rt"><thead><tr><th>Date</th><th>Planned session</th><th class="c">Where</th><th class="r">Km</th><th class="r">Pace</th><th class="r">HR</th><th class="r c">Cadence</th><th class="r c">Time</th></tr></thead><tbody id="rt"></tbody></table>
   </section>
 
-  <!-- PRs -->
-  <section class="sec">
-    <div class="eyebrow">Best paces by distance<span class="ln"></span></div>
-    <div class="prs" id="prs"></div>
+  <section class="sec two">
+    <div><div class="sh"><h2>Last 4 weeks</h2><p>Against the 4 before</p></div>
+      <table class="cmp"><thead><tr><th></th><th class="r">Now</th><th class="r">Before</th><th class="r">Change</th></tr></thead><tbody id="sum"></tbody></table></div>
+    <div><div class="sh"><h2>Best paces</h2><p>From runs near each distance</p></div><div id="prs"></div></div>
   </section>
 
-  <div class="foot">
-    <span>Runs: Strava → GitHub Action → data/runs.json</span>
-    <span>Plan: training-plan.html</span>
-    <a href="https://github.com/worapratyy/patrick-running-hub/actions/workflows/sync-strava.yml" target="_blank" rel="noopener">Run Strava sync ↗</a>
-  </div>
+  <footer class="foot"><span>Runs come from Strava, the plan from the training plan page.</span>
+    <a class="lnk" href="https://github.com/worapratyy/patrick-running-hub/actions/workflows/sync-strava.yml" target="_blank" rel="noopener">Run Strava sync ↗</a></footer>
 </main>
 
+<script src="hub.js?v=1"></script>
 <script>
 'use strict';
-// ── CONFIG ────────────────────────────────────────────────
-const TODAY = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); // Bangkok date, not UTC
-const Z = {z2lo:136, z2hi:151, z3hi:161, z4hi:169};
-const TYPE_C = {easy:'var(--c-easy)',tempo:'var(--c-tempo)',long:'var(--c-long)',shakeout:'var(--c-shakeout)',race:'var(--c-race)',rest:'var(--c-rest)'};
+const {TODAY,esc,at,addDays,monday,sdt,dow,long,isRun,shortName,typeName,zonesOn,zoneNo} = HUB;
 let PLAN = {}, RUNS = [];
-
-// ── HELPERS ───────────────────────────────────────────────
 const $ = id => document.getElementById(id);
-const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ps = (m,s) => `${m}:${String(s).padStart(2,'0')}`;
-const pf = (m,s) => m + s/60;
-const fkm = k => k>=100 ? k.toFixed(1) : k.toFixed(2);
-const sdt = s => new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
-const dow = s => new Date(s+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'});
-const long = s => new Date(s+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-function addDays(s,n){ const d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
-function weekMon(s){ const d=new Date(s+'T12:00:00'),w=d.getDay(); return addDays(s, w===0?-6:1-w); }
-const daysUntil = s => Math.round((new Date(s+'T00:00:00')-new Date(TODAY+'T00:00:00'))/86400000);
-function hms(s){ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.round(s%60); return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`; }
-function zone(hr){ if(!hr)return '—'; if(hr<Z.z2lo)return 'Z1'; if(hr<=Z.z2hi)return 'Z2'; if(hr<=Z.z3hi)return 'Z3'; if(hr<=Z.z4hi)return 'Z4'; return 'Z5'; }
+const pf = r => r.pM + r.pS/60;
+const fp = v => { const t=Math.round(v*60); return ps(Math.floor(t/60),t%60); };
+const fkm = k => k>=100 ? k.toFixed(0) : k.toFixed(1);
+function hms(s){ s=Math.round(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:ps(m,x); }
+const secs = r => (r.pM*60+r.pS)*r.dist;
+const inZ2 = r => zoneNo(r.hr,r.date)===2, hrCls = r => !r.hr?'':zoneNo(r.hr,r.date)<=2?'ok':'hi';
 const runsOn = d => RUNS.filter(r=>r.date===d);
 function dayRun(d){ const rs=runsOn(d); if(!rs.length)return null; const dist=rs.reduce((t,r)=>t+r.dist,0); const r=rs.reduce((a,b)=>b.dist>a.dist?b:a); return {...r,dist}; }
-const isRun = s => s && s.type!=='rest';
-const shortName = n => String(n||'').replace(/^✅\s*/,'').split(' — ')[0];
+const fact = (v,u,l) => `<div><div class="num">${v}${u?`<i>${u}</i>`:''}</div><small>${l}</small></div>`;
 
-// ── PLAN: read the single source of truth straight from training-plan.html ──
+// The plan is read straight from training-plan.html, the single source of truth
 async function loadPlan(){
   const html = await (await fetch('training-plan.html?_='+Date.now())).text();
   const start = html.indexOf('const PLAN = {'); if(start<0) throw new Error('PLAN not found in training-plan.html');
@@ -305,182 +136,111 @@ async function loadPlan(){
   try{ const ov=JSON.parse(localStorage.getItem('tp_overrides')||'{}'); for(const d in ov) if(plan[d]) plan[d]={...plan[d],...ov[d]}; }catch(e){}
   return plan;
 }
-function targetOf(s){
-  const m = (s.notes||'').match(/Target A:\s*([^\n]+)/i) || (s.notes||'').match(/(?:Provisional )?target:\s*([^\n]+)/i);
-  return m ? m[1].replace(/\s*\(.*?\)\s*$/,'').trim() : (s.pace?`${s.pace}/km`:'');
-}
 
-// ── RENDER: TODAY ─────────────────────────────────────────
 function renderToday(){
-  let s = PLAN[TODAY], r = dayRun(TODAY);
+  const s = PLAN[TODAY], r = dayRun(TODAY), el = $('today');
   const nextD = Object.keys(PLAN).sort().find(d=>d>TODAY && isRun(PLAN[d]));
-  const tc = s ? TYPE_C[s.type]||TYPE_C.rest : TYPE_C.rest;
-  const el = $('today'); el.style.setProperty('--tc', tc);
-  let h = `<div class="when">Today · ${long(TODAY)}</div>`;
-  if(!s){ h += `<span class="type">Off plan</span><h2>Nothing planned</h2>`; }
-  else{
-    h += `<span class="type">${s.type==='rest'?'Rest / strength':s.type}</span><h2>${esc(shortName(s.name))}</h2>`;
-    if(isRun(s)) h += `<div class="chips">${s.km?`<div class="chip"><small>Distance</small><b>${s.km} km</b></div>`:''}${s.pace?`<div class="chip"><small>Pace</small><b>${esc(s.pace)}</b></div>`:''}${s.hr?`<div class="chip"><small>Heart rate</small><b>${esc(s.hr)}</b></div>`:''}</div>`;
-    const notes = (s.notes||'').replace(/^✅ COMPLETED[^\n]*\n?/,'');
-    if(notes) h += `<div class="notes">${esc(notes)}</div>`;
-  }
+  el.className = `today rv t-${s?s.type:'rest'}`;
+  let h = `<div class="date">Today, ${long(TODAY)}</div><div class="ty">${s?typeName(s.type):'off plan'}</div><h1>${esc(s?shortName(s.name):'Nothing planned')}</h1>`;
   if(r){
-    const easy = s && ['easy','long','shakeout'].includes(s.type), hot = easy && r.hr>Z.z2hi, extra = !s || s.type==='rest';
-    const msg = extra ? 'run on a planned rest day — fine occasionally, it costs recovery' : hot ? 'easy day ran above Z2 — slow down next time' : 'done · synced from Strava';
-    h += `<div class="done ${hot||extra?'warn':''}"><span>${hot||extra?'⚠️':'✅'}</span><b>${fkm(r.dist)} km</b><b>${ps(r.pM,r.pS)}/km</b><b>${r.hr?Math.round(r.hr)+' bpm · '+zone(r.hr):'no HR'}</b><span class="muted2">${msg}</span></div>`;
-  }
-  h += `<a class="lnk" href="training-plan.html#${TODAY}">Open today in the training plan →</a>`;
-  if(nextD){ const n=PLAN[nextD]; h += `<div class="next"><span class="eyebrow" style="margin:0">Next run</span><span style="color:${TYPE_C[n.type]}">${dow(nextD)} ${sdt(nextD)}</span><b>${esc(shortName(n.name))}</b><span class="muted">${n.km?n.km+' km':''}</span></div>`; }
+    const easy = s && ['easy','long','shakeout'].includes(s.type), hot = easy && r.hr && zoneNo(r.hr,TODAY)>2, extra = !isRun(s);
+    h += `<div class="facts">${fact(r.dist.toFixed(2),'km','run today')}${fact(ps(r.pM,r.pS),'/km','average pace')}${r.hr?fact(Math.round(r.hr),'bpm',`Zone ${zoneNo(r.hr,TODAY)}`):''}</div>
+      <div class="state ${hot||extra?'hi':'ok'}">${extra?'Extra run':hot?'Done, but hot':'Done'}<span>${extra?'This was a rest day. Fine now and then, but it costs recovery.':hot?'Heart rate went above Zone 2. Go slower next time.':'Synced from Strava.'}</span></div>`;
+  } else if(isRun(s)) h += `<div class="facts">${s.km?fact(s.km,'km','distance'):''}${s.pace?fact(esc(s.pace),'','pace'):''}${s.hr?fact(esc(s.hr),'','heart rate'):''}</div>`;
+  if(s) h += HUB.notes((s.notes||'').replace(/^✅ COMPLETED[^\n]*\n[^\n]*\n?/,''));
+  h += `<div class="go"><a class="lnk" href="training-plan.html#${TODAY}">Open in the plan →</a>${nextD?`<span class="nx">Next run: <b>${esc(shortName(PLAN[nextD].name))}</b>, ${dow(nextD)} ${sdt(nextD)}</span>`:''}</div>`;
   el.innerHTML = h;
 }
 
-// ── RENDER: RACES (from plan entries of type "race") ──────
 function renderRaces(){
   const races = Object.entries(PLAN).filter(([d,s])=>s.type==='race' && d>=TODAY && s.status!=='done').sort(([a],[b])=>a.localeCompare(b));
-  const el = $('races');
-  if(!races.length){ el.innerHTML = `<div class="card race-main"><div class="eyebrow">Next race</div><h3>No race planned</h3></div>`; return; }
-  const [d0,s0] = races[0], n0 = daysUntil(d0);
-  let h = `<a class="card race-main" href="training-plan.html#${d0}"><div class="eyebrow" style="margin-bottom:8px">Next race · ${sdt(d0)}</div>
-    <div class="big">${n0===0?'TODAY':n0}${n0>0?`<small>${n0===1?'day':'days'}</small>`:''}</div>
-    <h3>${esc(shortName(s0.name))}</h3><div class="tgt">${esc(targetOf(s0))}</div></a>`;
-  const cols = ['var(--purple)','var(--blue)','var(--teal)'];
-  races.slice(1,4).forEach(([d,s],i)=>{ h += `<a class="card race-mini" href="training-plan.html#${d}" style="--rc:${cols[i]}"><div class="d">${daysUntil(d)}<span class="muted" style="font-size:10px"> d</span></div><div><div class="n">${esc(shortName(s.name))}</div><div class="t">${esc(targetOf(s))}</div></div><div class="dt">${sdt(d)}</div></a>`; });
-  el.innerHTML = h;
+  if(!races.length){ $('races').innerHTML = `<div class="panel" style="padding:24px">No race planned yet.</div>`; return; }
+  const [d0,s0] = races[0];
+  $('races').innerHTML = HUB.bib(d0,s0,`href="training-plan.html#${d0}"`) + (races.length>1?`<div class="more">${races.slice(1,4).map(([d,s])=>`<a href="training-plan.html#${d}"><span class="num">${HUB.daysUntil(d)}</span><span>${esc(shortName(s.name))}</span><small>${sdt(d)}</small></a>`).join('')}</div>`:'');
 }
 
-// ── RENDER: WEEK STRIP ────────────────────────────────────
 function renderWeek(){
-  const mon = weekMon(TODAY); let plan=0, act=0, h='';
-  for(let i=0;i<7;i++){
-    const d=addDays(mon,i), s=PLAN[d], r=dayRun(d);
-    plan += s&&isRun(s)? (s.status==='done'&&!r? 0: Number(s.km)||0) : 0;
-    act += r? r.dist: 0;
-    const past=d<TODAY, today=d===TODAY, rest=!s||s.type==='rest', miss=past&&!rest&&!r;
-    const tc = s? TYPE_C[s.type]||TYPE_C.rest : TYPE_C.rest;
-    h += `<a class="day ${today?'today':''} ${past?'past':''} ${rest?'rest':''} ${miss?'miss':''}" href="training-plan.html#${d}" style="--tc:${tc}">
-      <div class="dn"><span>${dow(d).toUpperCase()} ${new Date(d+'T12:00:00').getDate()}</span><span>${today?'TODAY':''}</span></div>
-      <div class="bar"></div><div class="nm">${esc(s?shortName(s.name):'—')}</div>
-      <div class="pk">${s&&isRun(s)&&s.km?s.km+' km planned':''}</div>
-      <div class="ac">${r?`✓ ${r.dist.toFixed(1)} km · ${ps(r.pM,r.pS)}`:miss?'✕ missed':''}</div></a>`;
-  }
-  $('days').innerHTML = h;
-  $('wkTitle').textContent = `Week of ${sdt(mon)} – ${sdt(addDays(mon,6))}`;
-  $('wkKm').innerHTML = `${act.toFixed(1)} <span class="muted">/ ${plan.toFixed(0)} km</span>`;
-  requestAnimationFrame(()=>$('wkBar').style.width = (plan? Math.min(100,act/plan*100):0)+'%');
+  const mon = monday(TODAY), days=[...Array(7)].map((_,i)=>addDays(mon,i)).map(date=>({date,s:PLAN[date],act:dayRun(date)?.dist||0,attrs:`href="training-plan.html#${date}"`}));
+  const plan = days.reduce((t,{s,act})=>t+(isRun(s)?(s.status==='done'&&!act?0:+s.km||0):0),0), act = days.reduce((t,d)=>t+d.act,0);
+  $('days').innerHTML = HUB.week(days);
+  $('wkTitle').textContent = `${sdt(mon)} to ${sdt(addDays(mon,6))}`;
+  $('wkKm').innerHTML = `${act.toFixed(1)} <i>of ${plan.toFixed(0)} km</i>`;
 }
 
-// ── RENDER: LAST RUN, KPIs, PRs, TABLE, SUMMARY ───────────
 function renderStats(){
   const last = RUNS[RUNS.length-1], lp = PLAN[last.date];
-  const mv = (last.pM*60+last.pS)*last.dist;
-  $('lr').innerHTML = `
-    <div class="first"><div class="l">${dow(last.date)} ${sdt(last.date)}</div><div class="v" style="font-family:Outfit;font-weight:600">${esc(last.name||'Run')}<span class="tag">${last.indoor?'TREADMILL':'OUTDOOR'}</span></div><div class="s">Plan: <span style="color:${lp?TYPE_C[lp.type]:'inherit'}">${esc(lp?shortName(lp.name):'nothing planned')}</span></div></div>
-    <div><div class="l">Distance</div><div class="v">${fkm(last.dist)}</div><div class="s">km</div></div>
-    <div><div class="l">Pace</div><div class="v">${ps(last.pM,last.pS)}</div><div class="s">/km</div></div>
-    <div><div class="l">Avg HR</div><div class="v ${last.hr<=Z.z2hi?'ok':'hi'}">${last.hr?Math.round(last.hr):'—'}</div><div class="s">bpm · ${zone(last.hr)}</div></div>
-    <div><div class="l">Cadence</div><div class="v">${last.cad?Math.round(last.cad):'—'}</div><div class="s">spm</div></div>
-    <div><div class="l">Time</div><div class="v">${mv?hms(mv):'—'}</div><div class="s">moving</div></div>`;
+  $('lr').innerHTML = `<div><h3>${esc(lp?shortName(lp.name):last.name||'Run')}</h3><div class="sub">${long(last.date)}, ${last.indoor?'treadmill':'outdoors'}${lp?'':', not in the plan'}</div>
+    <div class="facts">${fact(last.dist.toFixed(2),'km','distance')}${fact(ps(last.pM,last.pS),'/km',last.indoor?'watch pace':'pace')}${fact(hms(secs(last)),'','moving time')}${last.cad?fact(Math.round(last.cad),'spm','cadence'):''}</div></div>
+    <div>${last.hr?`<small class="mute">Average heart rate</small>${HUB.zoneStrip(last.hr,last.date)}`:'<span class="mute">No heart rate recorded</span>'}</div>`;
 
-  const total = RUNS.reduce((t,r)=>t+r.dist,0);
-  const cut = addDays(TODAY,-90), rec = RUNS.filter(r=>r.date>=cut&&r.hr);
-  const z2 = rec.filter(r=>r.hr>=Z.z2lo&&r.hr<=Z.z2hi).length;
+  const total = RUNS.reduce((t,r)=>t+r.dist,0), rec = RUNS.filter(r=>r.date>=addDays(TODAY,-90)&&r.hr), z2 = rec.filter(inZ2).length;
   const lng = RUNS.reduce((a,b)=>b.dist>a.dist?b:a);
-  let streak=0; for(let i=0;i<60;i++){ const w=addDays(weekMon(TODAY),-7*i); if(RUNS.some(r=>weekMon(r.date)===w))streak++; else if(i>0)break; }
-  const done = Object.entries(PLAN).filter(([d,s])=>d<TODAY&&isRun(s)), hit = done.filter(([d])=>dayRun(d)).length;
-  const k = (l,v,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  $('kpis').innerHTML =
-    k('Distance',`${fkm(total)}<sup>km</sup>`,`${RUNS.length} runs since ${sdt(RUNS[0].date)}`)+
-    k('Plan hit rate',done.length?`${Math.round(hit/done.length*100)}<sup>%</sup>`:'—',`${hit}/${done.length} planned runs done`)+
-    k('Zone 2 rate',rec.length?`${Math.round(z2/rec.length*100)}<sup>%</sup>`:'—',`${z2}/${rec.length} runs · last 90 days`)+
-    k('Longest',`${fkm(lng.dist)}<sup>km</sup>`,sdt(lng.date))+
-    k('Streak',`${streak}<sup>wk</sup>`,'weeks with ≥1 run');
+  let streak=0; for(let i=0;i<60;i++){ const w=addDays(monday(TODAY),-7*i); if(RUNS.some(r=>monday(r.date)===w))streak++; else if(i>0)break; }
+  const past = Object.entries(PLAN).filter(([d,s])=>d<TODAY&&isRun(s)), hit = past.filter(([d])=>dayRun(d)).length;
+  const k = (l,v,u,s)=>`<div><div class="l">${l}</div><div class="num">${v}<i>${u}</i></div><div class="s">${s}</div></div>`;
+  $('kpis').innerHTML = k('Distance',fkm(total),'km',`${RUNS.length} runs since ${sdt(RUNS[0].date)}`)
+    + k('Plan followed',past.length?Math.round(hit/past.length*100):'—','%',`${hit} of ${past.length} planned runs`)
+    + k('In Zone 2',rec.length?Math.round(z2/rec.length*100):'—','%',`${z2} of ${rec.length} runs, last 90 days`)
+    + k('Longest run',fkm(lng.dist),'km',sdt(lng.date))
+    + k('Streak',streak,'weeks','with at least one run');
 
-  const T=[{l:'5 km',t:5,tol:1.5},{l:'10 km',t:10,tol:2},{l:'Half · 21.1 km',t:21.1,tol:3},{l:'Marathon',t:42.2,tol:5}];
-  $('prs').innerHTML = T.map(t=>{
-    const c=RUNS.filter(r=>r.dist>=t.t-t.tol&&r.dist<=t.t+t.tol&&r.pM>0&&r.pM<15);
-    if(!c.length) return `<div class="card pr"><div class="l">${t.l}</div><div class="v" style="color:var(--muted);font-size:15px">no run yet</div></div>`;
-    const b=c.reduce((a,r)=>pf(r.pM,r.pS)<pf(a.pM,a.pS)?r:a);
-    return `<div class="card pr"><div class="l">${t.l}</div><div class="v">${ps(b.pM,b.pS)}<span>/km</span></div><div class="s">≈ ${hms((b.pM*60+b.pS)*t.t)} · ${fkm(b.dist)} km run</div><div class="d">${sdt(b.date)}</div></div>`;
+  const T=[['5 km',5,1.5],['10 km',10,2],['Half',21.1,3],['Marathon',42.2,5]];
+  $('prs').innerHTML = T.map(([l,t,tol])=>{
+    const c=RUNS.filter(r=>r.dist>=t-tol&&r.dist<=t+tol&&r.pM>0&&r.pM<15);
+    if(!c.length) return `<div class="pb"><div class="l">${l}</div><div class="mute">No run yet</div></div>`;
+    const b=c.reduce((a,r)=>pf(r)<pf(a)?r:a);
+    return `<div class="pb"><div class="l">${l}</div><div class="num">${ps(b.pM,b.pS)} <i>/km</i></div><div class="s">about ${hms((b.pM*60+b.pS)*t)}<br>${fkm(b.dist)} km on ${sdt(b.date)}</div></div>`;
   }).join('');
 
-  $('rt').innerHTML = [...RUNS].reverse().slice(0,15).map(r=>{
-    const s=PLAN[r.date], cls=r.hr?(r.hr<=Z.z2hi?'ok':'hi'):'';
-    return `<tr><td class="n">${dow(r.date)} ${sdt(r.date)}</td><td>${esc(r.name||'Run')}<span class="tag">${r.indoor?'TM':'OUT'}</span></td>
-      <td>${s?`<span class="pl" style="--tc:${TYPE_C[s.type]}"><i></i>${esc(shortName(s.name))}</span>`:'<span class="muted">—</span>'}</td>
-      <td class="n">${fkm(r.dist)} km</td><td class="n">${ps(r.pM,r.pS)}</td><td class="n ${cls}">${r.hr?Math.round(r.hr):'—'}</td>
-      <td class="n">${r.cad?Math.round(r.cad):'—'}</td><td class="n">${hms((r.pM*60+r.pS)*r.dist)}</td></tr>`;
-  }).join('');
+  $('rt').innerHTML = [...RUNS].reverse().slice(0,12).map(r=>{ const s=PLAN[r.date];
+    return `<tr><td>${dow(r.date)} ${sdt(r.date)}</td><td class="ses t-${s?s.type:'rest'}"><i></i>${s?esc(shortName(s.name)):'<span class="mute">Not in the plan</span>'}</td><td class="c">${r.indoor?'Treadmill':'Outdoors'}</td>
+      <td class="r">${r.dist.toFixed(1)}</td><td class="r">${ps(r.pM,r.pS)}</td><td class="r ${hrCls(r)}">${r.hr?Math.round(r.hr):'—'}</td><td class="r c">${r.cad?Math.round(r.cad):'—'}</td><td class="r c">${hms(secs(r))}</td></tr>`; }).join('');
 
-  const c4=addDays(TODAY,-28), c8=addDays(TODAY,-56);
-  const L=RUNS.filter(r=>r.date>=c4), P=RUNS.filter(r=>r.date>=c8&&r.date<c4);
+  const c4=addDays(TODAY,-28), c8=addDays(TODAY,-56), L=RUNS.filter(r=>r.date>=c4), P=RUNS.filter(r=>r.date>=c8&&r.date<c4);
   const sum=(a,f)=>a.reduce((t,r)=>t+f(r),0), avg=(a,f)=>a.length?sum(a,f)/a.length:null;
-  const tr=(c,p,inv,fmt)=>{ if(c==null||p==null)return ''; const d=c-p; if(Math.abs(d)<0.3)return '<span class="muted">→ stable</span>'; const good=inv?d<0:d>0; return `<span class="${good?'up':'dn'}">${d>0?'↑':'↓'} ${fmt(Math.abs(d))}</span>`; };
-  const fp=v=>{const m=Math.floor(v),s=Math.round((v-m)*60);return `${m}:${String(s).padStart(2,'0')}`};
-  const pl=L.filter(r=>r.pM<12), pp=P.filter(r=>r.pM<12), hl=L.filter(r=>r.hr), hp=P.filter(r=>r.hr), cl=L.filter(r=>r.cad), cp=P.filter(r=>r.cad);
-  const ap=avg(pl,r=>pf(r.pM,r.pS)), app=avg(pp,r=>pf(r.pM,r.pS)), ah=avg(hl,r=>r.hr), ahp=avg(hp,r=>r.hr), ac=avg(cl,r=>r.cad), acp=avg(cp,r=>r.cad);
-  const z2L=hl.filter(r=>r.hr>=Z.z2lo&&r.hr<=Z.z2hi).length;
-  const lng4=L.length?L.reduce((a,b)=>b.dist>a.dist?b:a):null;
-  const cell=(l,v,s)=>`<div><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  $('sum').innerHTML =
-    cell('Volume / week',`${(sum(L,r=>r.dist)/4).toFixed(1)} km`,`${tr(sum(L,r=>r.dist)/4,sum(P,r=>r.dist)/4,false,x=>x.toFixed(1)+' km')} vs ${(sum(P,r=>r.dist)/4).toFixed(1)}`)+
-    cell('Runs / week',(L.length/4).toFixed(1),`${L.length} runs in 4 weeks`)+
-    cell('Avg pace',ap?fp(ap)+'/km':'—',`${tr(ap,app,true,x=>Math.round(x*60)+' s')} vs ${app?fp(app):'—'}`)+
-    cell('Avg HR',ah?Math.round(ah)+' bpm':'—',`${tr(ah,ahp,true,x=>x.toFixed(0)+' bpm')} vs ${ahp?Math.round(ahp):'—'}`)+
-    cell('Zone 2 rate',hl.length?Math.round(z2L/hl.length*100)+'%':'—',`${z2L}/${hl.length} runs in Z2`)+
-    cell('Cadence',ac?Math.round(ac)+' spm':'—',`${tr(ac,acp,false,x=>x.toFixed(0)+' spm')} vs ${acp?Math.round(acp):'—'}`)+
-    cell('Longest',lng4?fkm(lng4.dist)+' km':'—',lng4?sdt(lng4.date):'')+
-    cell('Previous 4 weeks',`${fkm(sum(P,r=>r.dist))} km`,`${P.length} runs`);
+  const pair=(ok,f)=>[L,P].map(a=>avg(a.filter(ok),f));
+  const row=(l,[a,b],show,diff,dir,min)=>{ let c='—'; if(a!=null&&b!=null){ const d=a-b; c=Math.abs(d)<min?'<span class="mute">steady</span>':`<span class="${!dir?'':d*dir>0?'up':'down'}">${d>0?'+':'−'}${diff(Math.abs(d))}</span>`; }
+    return `<tr><td>${l}</td><td class="r v">${a==null?'—':show(a)}</td><td class="r">${b==null?'—':show(b)}</td><td class="r">${c}</td></tr>`; };
+  const n1=x=>x.toFixed(1), n0=x=>x.toFixed(0), z2p=a=>{const h=a.filter(r=>r.hr);return h.length?h.filter(inZ2).length/h.length*100:null}, mx=a=>a.length?Math.max(...a.map(r=>r.dist)):null;
+  $('sum').innerHTML = row('Km per week',[sum(L,r=>r.dist)/4,sum(P,r=>r.dist)/4],n1,n1,1,.5) + row('Runs per week',[L.length/4,P.length/4],n1,n1,1,.2)
+    + row('Average pace',pair(r=>r.pM<12,pf),fp,x=>Math.round(x*60)+' s',-1,.03) + row('Average HR',pair(r=>r.hr,r=>r.hr),n0,n0,-1,.5)
+    + row('Runs in Zone 2',[z2p(L),z2p(P)],x=>n0(x)+'%',x=>n0(x)+'%',1,1) + row('Cadence',pair(r=>r.cad,r=>r.cad),n0,n0,1,.5) + row('Longest run',[mx(L),mx(P)],n1,n1,0,.1);
 }
 
-// ── CHARTS (dark) ─────────────────────────────────────────
 const CH={};
 function mk(id,cfg){ if(CH[id])CH[id].destroy(); CH[id]=new Chart($(id),cfg); }
 function renderCharts(){
   const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const A=(hex,a)=>{const h=hex.replace('#','');const n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
-  const G=C('--green'),B=C('--blue'),O=C('--orange'),RD=C('--red');
-  Chart.defaults.color=C('--muted'); Chart.defaults.borderColor=C('--border');
-  Chart.defaults.font.family="'Space Mono',monospace"; Chart.defaults.font.size=10;
-  const base={responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:false}}};
-  const grid={color:A(C('--border2'),.45)};
+  const A=(hex,a)=>{const n=parseInt(hex.replace('#',''),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+  const TX=C('--text'),MU=C('--mute'),TR=C('--track'),OK=C('--easy'),WA=C('--warn'),LN=C('--line');
+  Chart.defaults.color=MU; Chart.defaults.borderColor=LN; Chart.defaults.font.family="'Instrument Sans',sans-serif"; Chart.defaults.font.size=12;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const base={responsive:true,maintainAspectRatio:false,animation:calm?false:{duration:500}}, x={grid:{display:false},border:{color:C('--line2')},ticks:{maxRotation:0,autoSkipPadding:18}}, grid={color:LN}, b0={display:false};
+  const tip=cb=>({legend:{display:false},tooltip:{backgroundColor:TX,titleColor:C('--bg'),bodyColor:C('--bg'),padding:10,displayColors:false,...cb}});
 
-  // weekly volume: 14 past weeks + 4 planned weeks ahead
-  const curM=weekMon(TODAY), weeks=[]; for(let i=-13;i<=4;i++) weeks.push(addDays(curM,7*i));
-  const act=weeks.map(w=>w>curM?null:+RUNS.filter(r=>weekMon(r.date)===w).reduce((t,r)=>t+r.dist,0).toFixed(1));
-  const pln=weeks.map(w=>{ let t=0; for(let i=0;i<7;i++){const s=PLAN[addDays(w,i)]; if(isRun(s))t+=Number(s.km)||0;} return t?+t.toFixed(1):null; });
+  const cur=monday(TODAY), weeks=[...Array(18)].map((_,i)=>addDays(cur,7*(i-13)));
+  const act=weeks.map(w=>w>cur?null:+RUNS.filter(r=>monday(r.date)===w).reduce((t,r)=>t+r.dist,0).toFixed(1));
+  const pln=weeks.map(w=>{ let t=0; for(let i=0;i<7;i++){const s=PLAN[addDays(w,i)]; if(isRun(s))t+=+s.km||0;} return t?+t.toFixed(1):null; });
   mk('cWeekly',{type:'bar',data:{labels:weeks.map(sdt),datasets:[
-    {label:'Planned',data:pln,backgroundColor:'transparent',borderColor:A(C('--muted2'),.5),borderWidth:1.2,borderDash:[3,3],borderRadius:6,grouped:false,order:2},
-    {label:'Actual',data:act,backgroundColor:weeks.map(w=>w===curM?G:A(G,.45)),borderRadius:6,grouped:false,barPercentage:.62,order:1}
-  ]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y??0} km`}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid,ticks:{callback:v=>v+' km'}}}}});
+    {label:'Planned',data:pln,backgroundColor:'transparent',borderColor:A(TX,.45),borderWidth:1.5,borderRadius:4,grouped:false,order:2,barPercentage:.82},
+    {label:'Run',data:act,backgroundColor:weeks.map(w=>w===cur?TR:A(TX,.34)),borderRadius:4,grouped:false,barPercentage:.82,order:1}
+  ]},options:{...base,plugins:tip({callbacks:{title:i=>'Week of '+i[0].label,label:c=>`${c.dataset.label}: ${c.parsed.y??0} km`}}),scales:{x,y:{beginAtZero:true,grid,border:b0,ticks:{maxTicksLimit:5,callback:v=>v+' km'}}}}});
 
   const rec=RUNS.filter(r=>r.date>=addDays(TODAY,-90));
   mk('cHR',{type:'line',data:{labels:rec.map(r=>sdt(r.date)),datasets:[
-    {data:rec.map(()=>Z.z2hi),borderWidth:0,pointRadius:0,fill:'+1',backgroundColor:A(G,.1)},
-    {data:rec.map(()=>Z.z2lo),borderWidth:0,pointRadius:0,fill:false},
-    {label:'HR',data:rec.map(r=>r.hr||null),borderColor:RD,borderWidth:2,tension:.35,spanGaps:true,pointRadius:3.5,
-     pointBackgroundColor:rec.map(r=>r.hr<=Z.z2hi?G:O),pointBorderWidth:0}
-  ]},options:{...base,plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===2,callbacks:{label:c=>`${c.parsed.y} bpm · ${zone(c.parsed.y)}`}}},scales:{x:{grid:{display:false}},y:{min:110,max:175,grid}}}});
+    {data:rec.map(r=>zonesOn(r.date)[2]-1),borderWidth:0,pointRadius:0,pointHitRadius:0,stepped:true,fill:'+1',backgroundColor:A(OK,.17)},
+    {data:rec.map(r=>zonesOn(r.date)[1]),borderWidth:0,pointRadius:0,pointHitRadius:0,stepped:true,fill:false},
+    {label:'HR',data:rec.map(r=>r.hr||null),borderColor:A(TX,.3),borderWidth:1.5,tension:.25,spanGaps:true,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:rec.map(r=>r.hr&&zoneNo(r.hr,r.date)<=2?OK:WA),pointBorderWidth:0}
+  ]},options:{...base,plugins:tip({filter:i=>i.datasetIndex===2,callbacks:{label:c=>`${Math.round(c.parsed.y)} bpm, Zone ${zoneNo(c.parsed.y,rec[c.dataIndex].date)}`}}),scales:{x,y:{suggestedMin:120,suggestedMax:172,grid,border:b0,ticks:{maxTicksLimit:6}}}}});
 
-  const pr=rec.filter(r=>r.pM>0&&r.pM<12), pv=pr.map(r=>+pf(r.pM,r.pS).toFixed(3));
-  const roll=pv.map((_,i)=>i<3?null:+(pv.slice(i-3,i+1).reduce((a,b)=>a+b,0)/4).toFixed(3));
+  const pr=rec.filter(r=>r.pM>0&&r.pM<12), pv=pr.map(r=>+pf(r).toFixed(3)), roll=pv.map((_,i)=>i<3?null:+(pv.slice(i-3,i+1).reduce((a,b)=>a+b,0)/4).toFixed(3));
   mk('cPace',{type:'line',data:{labels:pr.map(r=>sdt(r.date)),datasets:[
-    {label:'Pace',data:pv,borderColor:B,fill:false,borderWidth:2,tension:.3,pointRadius:3,pointBackgroundColor:B},
-    {label:'4-run avg',data:roll,borderColor:O,borderDash:[4,3],borderWidth:1.5,pointRadius:0,fill:false}
-  ]},options:{...base,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Math.floor(c.parsed.y)}:${String(Math.round(c.parsed.y%1*60)).padStart(2,'0')}/km`}}},
-    scales:{x:{grid:{display:false}},y:{reverse:true,grid,ticks:{callback:v=>`${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2,'0')}`}}}}});
+    {label:'Pace',data:pv,borderColor:A(TX,.3),borderWidth:1.5,tension:.25,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:TX,pointBorderWidth:0},
+    {label:'4-run average',data:roll,borderColor:TR,borderDash:[6,4],borderWidth:2.5,tension:.3,pointRadius:0}
+  ]},options:{...base,plugins:tip({callbacks:{label:c=>`${c.dataset.label}: ${fp(c.parsed.y)}/km`}}),scales:{x,y:{reverse:true,grid,border:b0,ticks:{maxTicksLimit:6,callback:fp}}}}});
 }
+document.addEventListener('themechange',()=>{ if(RUNS.length) renderCharts(); });
 
-// ── THEME ─────────────────────────────────────────────────
-function isLight(){ const t=document.documentElement.dataset.theme; return t? t==='light' : matchMedia('(prefers-color-scheme: light)').matches; }
-function toggleTheme(){
-  const t = isLight()? 'dark':'light';
-  document.documentElement.dataset.theme = t;
-  try{ localStorage.setItem('theme',t); }catch(e){}
-  if(RUNS.length) renderCharts();
-}
-matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{ if(!document.documentElement.dataset.theme && RUNS.length) renderCharts(); });
-
-// ── BOOT ──────────────────────────────────────────────────
 async function boot(){
   const btn=$('syncBtn'); btn.disabled=true; $('err').style.display='none';
   try{
@@ -491,15 +251,12 @@ async function boot(){
     PLAN = plan;
     RUNS = (rd.runs||[]).filter(r=>r.date>='2026-01-14').sort((a,b)=>a.date.localeCompare(b.date));
     if(!RUNS.length) throw new Error('no runs in runs.json');
-    const t = rd.last_synced_at ? new Date(rd.last_synced_at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok',hour12:false}) : '—';
-    $('sync').innerHTML = `<i></i>Strava · ${t} BKK`;
-    if(!Object.keys(PLAN).length){ $('err').textContent='Could not read the training plan — showing runs only.'; $('err').style.display='block'; }
+    $('sync').textContent = rd.last_synced_at ? 'Synced '+new Date(rd.last_synced_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok',hour12:false}) : '';
+    if(!Object.keys(PLAN).length){ $('err').textContent='Could not read the training plan, so this shows runs only.'; $('err').style.display='block'; }
     renderToday(); renderRaces(); renderWeek(); renderStats(); renderCharts();
   }catch(e){
-    $('err').textContent = 'Cannot load data: '+e.message; $('err').style.display='block';
-  }finally{
-    $('overlay').style.display='none'; btn.disabled=false;
-  }
+    $('err').textContent = 'Cannot load your data: '+e.message; $('err').style.display='block';
+  }finally{ $('overlay').style.display='none'; btn.disabled=false; }
 }
 boot();
 </script>
