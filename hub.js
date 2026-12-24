@@ -35,7 +35,8 @@ const HUB = (() => {
       const l = raw.trim(); if (!l) continue;
       if (/^[•\-]\s/.test(l)) {
         const t = l.slice(1).trim(), i = t.indexOf(': ');
-        list.push(i > 0 && t.length < 90 ? `<li><span>${esc(t.slice(0, i))}</span><span>${esc(t.slice(i + 2))}</span></li>` : `<li><span>${esc(t)}</span></li>`);
+        const say = i > 0 && i <= 13 && t.length - i > 18;
+        list.push(say ? `<li class="say"><span>${esc(t.slice(0, i))}</span><span>${esc(t[i+2].toUpperCase() + t.slice(i + 3))}</span></li>` : i > 0 && t.length < 90 ? `<li><span>${esc(t.slice(0, i))}</span><span>${esc(t.slice(i + 2))}</span></li>` : `<li><span>${esc(t)}</span></li>`);
       } else { flush(); h += `<p>${esc(l)}</p>`; }
     }
     flush();

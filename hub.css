@@ -79,7 +79,7 @@ td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-variant-num
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:start} .hero .bib{transform:rotate(1.4deg);transition:transform .25s} .hero .bib:hover{transform:none}
 #err{display:none;margin-bottom:20px;padding:12px 16px;border-radius:10px;border:1px solid var(--bad);color:var(--bad)}
 @media(max-width:1000px){.hero{grid-template-columns:1fr;gap:36px} .hero .bib{max-width:380px;transform:none} .two{grid-template-columns:1fr;gap:44px}}
-@media(max-width:760px){.hero .bib{max-width:none} td,th{padding-right:10px} .c{display:none}}
+@media(max-width:760px){.hero .bib{max-width:none} td,th{padding-right:10px} td.c,th.c{display:none}}
 
 /* today */
 .today h1{font:900 clamp(46px,7.2vw,92px)/.9 var(--disp);letter-spacing:-.012em;margin:14px 0 24px;text-wrap:balance}
@@ -94,6 +94,7 @@ td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-variant-num
 .steps{list-style:none;margin:12px 0;border-top:1px solid var(--line)}
 .steps li{display:flex;gap:16px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);color:var(--text)}
 .steps li span:last-child{color:var(--dim);text-align:right} .steps li span:only-child{color:var(--text);text-align:left}
+.steps li.say{display:grid;grid-template-columns:104px minmax(0,1fr)} .steps li.say span:first-child{font-weight:600} .steps li.say span:last-child{text-align:left}
 
 /* race bib: paper in both themes */
 .bib{display:block;position:relative;background:#fdf8ec;color:#1b1713;border-radius:8px;overflow:hidden;box-shadow:var(--shadow);text-align:center;border:1px solid rgba(0,0,0,.12)}

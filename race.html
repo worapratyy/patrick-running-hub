@@ -8,20 +8,28 @@
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="hub.css?v=2" rel="stylesheet">
+<link href="hub.css?v=3" rel="stylesheet">
 
 <style>
 .today h1{font-size:clamp(44px,6.6vw,84px)} .today .facts{gap:16px 44px}
 .seg-l{display:grid} .seg-l>div{display:grid;grid-template-columns:110px 150px 130px minmax(0,1fr);gap:4px 20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)} .seg-l>div:first-child{border-top:2px solid var(--text)}
 .seg-l .num{font-size:28px} .seg-l small{display:block;font-size:13px;color:var(--mute)} .seg-l p{color:var(--dim)}
 .course{display:flex;gap:4px;margin-bottom:26px} .course i{height:16px;border-radius:2px;background:var(--track)} .course i:nth-child(1){opacity:.4}.course i:nth-child(2){opacity:.65}.course i:nth-child(3){opacity:.82}
+.gels{position:relative;height:62px;margin:-38px 0 18px} .gels span{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;line-height:1.1} .gels b{font-size:0} .gels i{width:26px;height:26px;border-radius:50%;background:var(--text);border:4px solid var(--bg);margin-top:3px} .gels small{font-weight:600;font-size:13px;margin-top:5px;white-space:nowrap}
+.gels small::before{content:'Gel, '}
+.fu{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px 64px;margin-bottom:34px} .fu h4:first-child{margin-top:0}
+.tl{list-style:none;position:relative} .tl li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 34px;padding:0 0 22px;position:relative} .tl li:last-child{padding-bottom:0}
+.tl li::before{content:'';position:absolute;left:142px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--line2);box-sizing:border-box;z-index:1} .tl li:not(:last-child)::after{content:'';position:absolute;left:147.5px;top:10px;bottom:-8px;width:2px;background:var(--line2)}
+.tl .num{font-size:23px;text-align:right;white-space:nowrap} .tl b{font-weight:600} .tl p{color:var(--dim);font-size:14px;max-width:52ch} .tl .go::before{background:var(--track);border-color:var(--track);width:19px;height:19px;left:139px;top:2px} .tl .go .num,.tl .go b{color:var(--track)}
 .chk{margin-top:32px;padding:24px 26px} .chk h3{font:800 26px/1 var(--disp);margin-bottom:16px} .chk ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px} .chk li{border-top:5px solid var(--zc);padding-top:12px} .chk li b{display:block;font-weight:600;margin-bottom:4px} .chk li span{color:var(--dim)}
 ul.pts{list-style:none;color:var(--dim);max-width:72ch} ul.pts li{padding:9px 0;border-bottom:1px solid var(--line)} ul.pts li:last-child{border-bottom:0} .tips{margin-top:22px}
 .road{list-style:none} .road li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 20px;padding:15px 0;border-bottom:1px solid var(--line);align-items:baseline} .road li:first-child{border-top:2px solid var(--text)} .road b{font-weight:600} .road p{color:var(--dim);font-size:14px;max-width:70ch} .road .st{font-weight:600;font-size:14px;text-align:right}
 .be{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--text)} .be>div{padding:16px 14px 0 0} .be>div+div{padding-left:18px;border-left:1px solid var(--line)} .be .l{font-weight:600;font-size:14px} .be .num{font-size:44px;margin:8px 0 6px} .be small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
 .zt td:first-child{white-space:nowrap;font-weight:600} .zt i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:10px;vertical-align:-2px} h4{font-size:15px;font-weight:600;margin:26px 0 12px} .fold h4:first-child{margin-top:0}
 .pt td{vertical-align:top} .pt small{display:block;color:var(--mute);font-size:13px} .lastr .facts{margin-bottom:26px}
-@media(max-width:760px){.seg-l>div{grid-template-columns:64px 1fr 1fr;padding:14px 0} .seg-l p{grid-column:1/-1} .seg-l .num{font-size:24px} .chk{padding:20px 18px} .chk ol{grid-template-columns:1fr;gap:16px} .road li{grid-template-columns:54px minmax(0,1fr) auto;gap:4px 12px}
+@media(max-width:1000px){.fu{grid-template-columns:1fr}}
+@media(max-width:760px){.gels small::before{content:''} .tl li{grid-template-columns:92px minmax(0,1fr);gap:0 30px} .tl li::before{left:101px} .tl .go::before{left:98px} .tl li:not(:last-child)::after{left:106.5px} .tl .num{font-size:19px;white-space:normal;padding-top:2px}
+  .seg-l>div{grid-template-columns:64px 1fr 1fr;padding:14px 0} .seg-l p{grid-column:1/-1} .seg-l .num{font-size:24px} .chk{padding:20px 18px} .chk ol{grid-template-columns:1fr;gap:16px} .road li{grid-template-columns:54px minmax(0,1fr) auto;gap:4px 12px}
   .be{grid-template-columns:1fr} .be>div,.be>div+div{display:grid;grid-template-columns:60px 104px 1fr;align-items:baseline;gap:12px;border-left:0;border-bottom:1px solid var(--line);padding:12px 0} .be .num{margin:0;font-size:34px} .cmp{font-size:14px}}
 </style>
 </head>
@@ -35,7 +43,7 @@ ul.pts{list-style:none;color:var(--dim);max-width:72ch} ul.pts li{padding:9px 0;
 <main class="wrap">
   <div id="err"></div><div id="page"></div>
 </main>
-<script src="hub.js?v=2"></script>
+<script src="hub.js?v=3"></script>
 <script>
 'use strict';
 const {TODAY,esc,sdt,dow,long,ps,secs,clock,ZC} = HUB, $ = id => document.getElementById(id);
@@ -46,8 +54,17 @@ const fold = (t, sub, body) => `<details class="fold"><summary>${t}${sub ? `<sma
 const KM = {'5K':5,'10K':10,'15K':15,'20K':20,'Half':21.0975};
 const segKm = k => { const [a, b] = String(k).split('-').map(Number); return [a, b || a]; };
 
+// gels sit on the course bar at their real distance
+const gelRow = (r, end) => r.fuel ? `<div class="gels" role="img" aria-label="Gels at km ${r.fuel.gels.join(', ')}">${r.fuel.gels.map(k => `<span style="left:${(k/end*100).toFixed(1)}%"><b>Gel</b><i></i><small>km ${k}</small></span>`).join('')}</div>` : '';
+function fuel(F) {
+  return `<section class="sec"><div class="sh"><h2>Race-night fuelling</h2><a class="lnk r" href="${esc(F.doc)}" target="_blank" rel="noopener">Full plan ↗</a></div><div class="fu">
+    <ol class="tl">${F.night.map(n => `<li class="${n.race ? 'go' : ''}"><span class="num">${nd(n.t)}</span><div><b>${nd(n.what)}</b><p>${nd(n.how)}</p></div></li>`).join('')}</ol>
+    <div><h4>The three days before</h4>${list(F.before)}<h4>During the race</h4>${list(F.during)}<p class="mute" style="font-size:13px;margin-top:14px">${nd(F.nightNote)}</p></div></div>
+    ${fold('What a full carb day looks like', 'about 650 g', `<table><thead><tr><th>When</th><th>What to eat</th><th class="r">Carbs</th></tr></thead><tbody>${F.day.map(([a, b, c]) => `<tr><td class="v" style="white-space:nowrap">${esc(a)}</td><td>${esc(b)}</td><td class="r">${c} g</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:13px;margin-top:12px">${nd(F.dayNote)}</p>`)}</section>`;
+}
+
 const segments = r => { const P = r.plan.map(p => ({...p, len:segKm(p.km)[1] - segKm(p.km)[0] + (segKm(p.km)[1] % 1 ? .1 : 1)}));
-  return `<div class="course" aria-hidden="true">${P.map(p => `<i style="flex:${p.len}"></i>`).join('')}</div><div class="seg-l">${P.map(p => `<div><div><div class="num">${nd(p.km)}</div><small>km</small></div><div><div class="num">${nd(p.pace)}</div><small>pace per km</small></div><div><div class="num">${nd(p.hr)}</div><small>heart rate</small></div><p>${nd(p.cue.replace(' KM 10 CHECK (see rule).', ''))}</p></div>`).join('')}</div>`; };
+  return `<div class="course" aria-hidden="true">${P.map(p => `<i style="flex:${p.len}"></i>`).join('')}</div>${gelRow(r, segKm(r.plan[r.plan.length-1].km)[1])}<div class="seg-l">${P.map(p => `<div><div><div class="num">${nd(p.km)}</div><small>km</small></div><div><div class="num">${nd(p.pace)}</div><small>pace per km</small></div><div><div class="num">${nd(p.hr)}</div><small>heart rate</small></div><p>${nd(p.cue.replace(' KM 10 CHECK (see rule).', ''))}</p></div>`).join('')}</div>`; };
 
 function heroOf(r, s) {
   const [a, ap] = split(r.goalA), [b, bp] = split(r.goalB.split(';')[0]);
@@ -56,7 +73,7 @@ function heroOf(r, s) {
     <div class="rv" style="animation-delay:.1s">${HUB.bib(r.date, s || {name:r.name, notes:`Target A: ${r.goalA}`}, `href="training-plan.html#${r.date}"`)}</div></section>
     <section class="sec"><div class="sh"><h2>How to run it</h2></div>${segments(r)}
     ${r.check ? `<div class="panel chk"><h3>${nd(r.check.at)}</h3><ol>${r.check.options.map((o, i) => `<li style="--zc:${[ZC[2], ZC[3], ZC[4]][i]}"><b>${nd(o.if)}</b><span>${nd(o.then)}</span></li>`).join('')}</ol></div>` : ''}
-    <div class="tips">${r.notes ? list(r.notes) : r.rule ? `<p class="notes">${nd(r.rule)}</p>` : ''}</div></section>`;
+    <div class="tips">${r.notes ? list(r.notes) : r.rule ? `<p class="notes">${nd(r.rule)}</p>` : ''}</div></section>${r.fuel ? fuel(r.fuel) : ''}`;
 }
 
 const road = (cps, ctx) => `<ul class="road">${cps.map(c => { const v = c.date <= TODAY ? HUB.verdict(c.date, ctx.PLAN[c.date], HUB.dayRun(ctx.RUNS, c.date), ctx.RACE.judge[c.date]) : null, n = HUB.daysUntil(c.date);

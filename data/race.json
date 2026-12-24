@@ -496,7 +496,108 @@
         "Back off at once if sciatic pain appears.",
         "Shoes: Metaspeed Edge.",
         "Why sub-2:00 is realistic: at ATM you held 5:22 per km at HR 158 for 8 km, and the 54:00 10K took only HR 157."
-      ]
+      ],
+      "fuel": {
+        "gels": [
+          6,
+          11,
+          16
+        ],
+        "night": [
+          {
+            "t": "17:30",
+            "what": "Early dinner",
+            "how": "Plain and carb-rich: white rice with chicken, or a big bowl of noodle soup"
+          },
+          {
+            "t": "18:30-21:00",
+            "what": "Nap",
+            "how": "Dark room, alarm on. Lying down quietly helps even if you do not sleep"
+          },
+          {
+            "t": "21:30",
+            "what": "Pre-race meal",
+            "how": "100-140 g carbs: jok with egg, 2 slices of toast with jam and a banana. No solid food after 22:30"
+          },
+          {
+            "t": "21:30-23:00",
+            "what": "Drink about 500 mL",
+            "how": "Water or Pocari, then only sip to thirst"
+          },
+          {
+            "t": "22:45",
+            "what": "Travel to Huamark",
+            "how": "Allow for parking, bag drop and the toilet queue"
+          },
+          {
+            "t": "00:00",
+            "what": "Caffeine, 150-200 mg",
+            "how": "A labelled gel or tablet, so you know the dose"
+          },
+          {
+            "t": "00:45",
+            "what": "Gel 1",
+            "how": "With a few sips of water"
+          },
+          {
+            "t": "01:00",
+            "what": "Race",
+            "how": "Gels 2 to 4 at km 6, 11 and 16, each with water from the nearest station",
+            "race": true
+          },
+          {
+            "t": "About 03:00",
+            "what": "Eat, then sleep",
+            "how": "Carbs and protein: chocolate milk and a sandwich, or jok with egg. No more caffeine"
+          }
+        ],
+        "nightNote": "Times assume a 01:00 start. If Block A goes closer to 02:00, move everything from the nap onward by the same amount.",
+        "before": [
+          "Jan 14: eat normally, with a bit more rice.",
+          "Jan 15: full carb day, about 600-700 g.",
+          "Jan 16 until dinner: the same, but less fibre, oil and chilli from lunch. No caffeine after lunch.",
+          "Gaining 1-2 kg is normal. It is water stored with the carbs."
+        ],
+        "during": [
+          "Drink to thirst: 2-3 mouthfuls at most stations, water and Pocari in turn.",
+          "If you feel hot, pour a cup of water over your head and neck.",
+          "From km 18, nothing new."
+        ],
+        "day": [
+          [
+            "Breakfast",
+            "Jok with egg, 2 slices of white toast with jam, a banana, orange juice",
+            140
+          ],
+          [
+            "Mid-morning",
+            "A banana and a sweet bun",
+            65
+          ],
+          [
+            "Lunch",
+            "2 plates of white rice with kra pao gai, less oil, and a sweet drink",
+            150
+          ],
+          [
+            "Afternoon",
+            "Sticky rice with grilled chicken, a white bread sandwich, juice",
+            95
+          ],
+          [
+            "Dinner",
+            "2 bowls of noodle soup, or rice with a lean stir-fry",
+            130
+          ],
+          [
+            "Evening",
+            "Thai milk tea or Ovaltine, and a banana",
+            60
+          ]
+        ],
+        "dayNote": "About 650 g in all, for a body weight of around 70 kg. Add or take off about 10% for every 7 kg. Carb counts are rough estimates.",
+        "doc": "https://claude.ai/artifact/75As7tFDzwNxC593H71X2F"
+      }
     }
   ],
   "checkpoints": [
