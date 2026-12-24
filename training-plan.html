@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Patrick — Training Plan</title>
+<title>Patrick runs — Plan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d63c17'/%3E%3Cpath d='M10 25V7h8a6 6 0 0 1 0 12h-4v6z' fill='%23fff'/%3E%3C/svg%3E">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="hub.css?v=1" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="hub.css?v=2" rel="stylesheet">
+
 <style>
 /* season: one bar per week, start of the plan to race day */
 .ttl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 40px;align-items:end}
@@ -48,6 +50,7 @@
 .open .sheet{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.7,.2,1)}
 .sheet:focus{outline:none} .sheet .tp{display:flex;align-items:center;gap:8px;margin-bottom:22px;color:var(--dim)} .sheet .tp span{margin-right:auto}
 .sheet h2{font:900 46px/.94 var(--disp);letter-spacing:-.008em;margin:10px 0 20px;text-wrap:balance} .sheet .facts{gap:14px 30px;padding-bottom:22px} .sheet .facts .num{font-size:34px}
+.ran:not(:empty){padding:16px 0 20px;margin-bottom:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)} .ran span{color:var(--dim)} .ran .kb{margin-top:14px}
 .sheet h4{font-size:14px;font-weight:600;margin:28px 0 10px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden} .seg button{flex:1;padding:11px 6px;text-align:center;font-weight:500;color:var(--dim)} .seg button+button{border-left:1px solid var(--line2)} .seg button:hover{background:var(--raise)}
 .seg .active-done{background:var(--ok)!important;color:var(--bg);font-weight:600} .seg .active-pending{background:var(--raise);color:var(--text);font-weight:600} .seg .active-skipped{background:var(--bad)!important;color:var(--bg);font-weight:600}
@@ -68,15 +71,9 @@
 </style>
 </head>
 <body>
-
 <header class="hdr"><div class="hdr-in">
   <a class="brand" href="index.html">Patrick <b>runs</b></a>
-  <nav class="nav">
-    <a href="index.html">Dashboard</a>
-    <a href="training-plan.html" class="on">Plan</a>
-    <a class="x" href="https://worapratyy.github.io/patrick-race-hub/" target="_blank" rel="noopener">Race hub ↗</a>
-    <a class="x" href="workflow.html">Stack</a>
-  </nav>
+  <nav class="nav"><a href="index.html">Today</a><a href="training-plan.html" class="on">Plan</a><a href="race.html">Race</a></nav>
   <div class="sp"></div>
   <button class="ib" onclick="HUB.toggleTheme()" aria-label="Switch light or dark mode" title="Light / dark">◐</button>
 </div></header>
@@ -111,6 +108,7 @@
       <div class="ty" id="detType"></div>
       <h2 id="detTitle"></h2>
       <div class="facts" id="detMetrics"></div>
+      <div class="ran" id="detRan"></div>
       <div id="detNotes"></div>
       <h4>Status</h4>
       <div class="seg">
@@ -171,7 +169,7 @@
     </div>
   </div>
 
-<script src="hub.js?v=1"></script>
+<script src="hub.js?v=2"></script>
 <script>
 const PLAN = {
   // ══════════════════════════════════════════════════════
@@ -723,10 +721,18 @@ function openDetail(d) {
   document.body.classList.add('open'); p.className = `sheet t-${x.type}`; if (!was) { p.scrollTop = 0; p.focus({preventScroll:true}); }
   $('detDate').textContent = d === todayStr ? `Today, ${HUB.long(d)}` : fmt(d, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   $('detTitle').textContent = HUB.clean(x.name); $('detType').textContent = HUB.typeName(x.type);
-  $('detMetrics').innerHTML = facts(x); $('detNotes').innerHTML = HUB.notes(x.notes);
+  $('detMetrics').innerHTML = facts(x); $('detNotes').innerHTML = HUB.notes(x.notes); showRan(d, x);
   ['Done','Pending','Skipped'].forEach(s => { const on = x.status === s.toLowerCase(), b = $('btn'+s); b.className = on ? `active-${s.toLowerCase()}` : ''; b.setAttribute('aria-pressed', on); });
   $('edForm').style.display = 'none'; $('moveForm').style.display = 'none';
 }
+// what really happened, once Strava runs are loaded
+let RUNS = [], JUDGE = {};
+function showRan(d, x) {
+  const r = HUB.dayRun(RUNS, d), v = r && HUB.verdict(d, x, r, JUDGE[d]);
+  $('detRan').innerHTML = r ? `<div class="${v ? v.cls : ''}"><b>${v ? esc(v.label) : 'Run'}</b> <span>${esc(HUB.nd(v && v.detail || ''))}</span></div>${HUB.kmBars(r)}` : '';
+}
+Promise.all([HUB.loadRuns(), HUB.loadRace().catch(() => ({}))]).then(([rd, rc]) => { RUNS = rd.runs; JUDGE = rc.judge || {}; if (sel) showRan(sel, getDay(sel)); }).catch(() => {});
+
 function closeDetail() {
   document.body.classList.remove('open'); sel = null; history.replaceState(null, '', location.pathname);
   renderSeason(); renderMain(); renderCal();

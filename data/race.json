@@ -1,0 +1,1058 @@
+{
+  "athlete": {
+    "name": "Patrick",
+    "lthr": 173,
+    "maxHr": 189,
+    "zoneSource": "Garmin LTHR 173 / max 189 (Nov 2026) - single source for every page",
+    "vdot": 36
+  },
+  "zones": [
+    {
+      "z": "Z1",
+      "name": "Recovery",
+      "lo": 0,
+      "hi": 137,
+      "use": "Warm-up, recovery runs"
+    },
+    {
+      "z": "Z2",
+      "name": "Easy",
+      "lo": 138,
+      "hi": 153,
+      "use": "Easy and long runs - most of your km"
+    },
+    {
+      "z": "Z3",
+      "name": "Aerobic",
+      "lo": 154,
+      "hi": 162,
+      "use": "Steady finish of long runs; avoid on easy days"
+    },
+    {
+      "z": "Z4",
+      "name": "Threshold",
+      "lo": 163,
+      "hi": 171,
+      "use": "Tempo, threshold reps, HM finish"
+    },
+    {
+      "z": "Z5",
+      "name": "Max",
+      "lo": 172,
+      "hi": 189,
+      "use": "4x4 reps, 10K finish"
+    }
+  ],
+  "paces": [
+    {
+      "k": "Recovery (HR up to 147)",
+      "pace": "by HR",
+      "kmh": "8.8-9.0 (HR up to 147)",
+      "hr": "up to 147"
+    },
+    {
+      "k": "Easy (treadmill)",
+      "pace": "by HR",
+      "kmh": "9.2-9.6 (start 9.2; HR aim 140-148)",
+      "hr": "138-153"
+    },
+    {
+      "k": "Threshold (Nov 3: 11.0)",
+      "pace": "5:27 on belt",
+      "kmh": "11.0, adjust to HR",
+      "hr": "163-171"
+    },
+    {
+      "k": "Norwegian 4x4",
+      "pace": "by HR",
+      "kmh": "11.8-12.0 (first 45-60 s at 12.3)",
+      "hr": "164-174 last 3 min"
+    },
+    {
+      "k": "HM pace (sub-2)",
+      "pace": "5:36-5:40 road",
+      "kmh": "10.6 at 1% incline (or 10.8-11.0 at 0%)",
+      "hr": "158-166"
+    }
+  ],
+  "races": [
+    {
+      "id": "ems",
+      "date": "2026-10-18",
+      "start": "04:00",
+      "name": "Thailand Post EMS RUN 2026",
+      "short": "EMS RUN 10K",
+      "place": "Bangkok Central Post Office, Bang Rak",
+      "bib": "TH343UVR",
+      "role": "Race 1 - controlled tune-up",
+      "goalA": "58:30-60:00 (5:50-6:00/km)",
+      "goalB": "Finish with one more gear; a PR under 59:15 is a bonus",
+      "plan": [
+        {
+          "km": "1-2",
+          "pace": "6:00-6:05",
+          "hr": "under 158",
+          "cue": "Settle in the crowd. Do not chase."
+        },
+        {
+          "km": "3-7",
+          "pace": "5:50-5:58",
+          "hr": "160-165",
+          "cue": "Steady. Cadence 170+. Drink at stations without stopping."
+        },
+        {
+          "km": "8-9",
+          "pace": "hold",
+          "hr": "up to 166",
+          "cue": "Only ease forward if HR is under 165."
+        },
+        {
+          "km": "10",
+          "pace": "controlled finish",
+          "hr": "up to 168",
+          "cue": "Finish strong, no sprint to the red line."
+        }
+      ],
+      "rule": "This is a tune-up for Oct 25. If HR goes above 168 before km 7, back off to 6:00/km. Protect Saucony."
+    },
+    {
+      "id": "saucony",
+      "date": "2026-10-25",
+      "start": "05:00",
+      "name": "Saucony BKK10K",
+      "short": "Saucony BKK10K",
+      "place": "Bangkok",
+      "bib": "",
+      "role": "Race 2 - A-race",
+      "goalA": "54:39 ✓ PR",
+      "goalB": "Done - 4:36 faster than Aug 16",
+      "plan": [
+        {
+          "km": "1-2",
+          "pace": "5:55-6:00",
+          "hr": "under 162",
+          "cue": "Warm into pace. Do not chase."
+        },
+        {
+          "km": "3-7",
+          "pace": "5:45-5:50",
+          "hr": "162-167",
+          "cue": "Locked rhythm. No surges."
+        },
+        {
+          "km": "8-9",
+          "pace": "5:40-5:48",
+          "hr": "up to 170",
+          "cue": "Push only if HR is under 170."
+        },
+        {
+          "km": "10",
+          "pace": "open",
+          "hr": "170+",
+          "cue": "Empty the tank."
+        }
+      ],
+      "rule": "Stretch for 57:xx only if HR stays 166 or lower through km 6 and the Oct 20 recovery run HR was normal. Otherwise run 5:48 and take the sub-58 PR.",
+      "form": {
+        "source": "Garmin FR570 running dynamics",
+        "time": "54:40",
+        "dist": 10.19,
+        "hr": 169,
+        "power": 281,
+        "cad": 164.6,
+        "stride": 112.3,
+        "gct": 266.9,
+        "vo": 9.75,
+        "vr": 8.7,
+        "walkSec": 34,
+        "walks": "2 walks: 22 s at km 6, 12 s at km 9",
+        "km": [
+          {
+            "cad": 167.7,
+            "gct": 264.5,
+            "stride": 109.2,
+            "vo": 9.46,
+            "power": 272,
+            "hr": 151,
+            "km": 1
+          },
+          {
+            "cad": 166.3,
+            "gct": 264.8,
+            "stride": 112.4,
+            "vo": 9.74,
+            "power": 282,
+            "hr": 167,
+            "km": 2
+          },
+          {
+            "cad": 168.0,
+            "gct": 261.0,
+            "stride": 113.5,
+            "vo": 9.67,
+            "power": 283,
+            "hr": 168,
+            "km": 3
+          },
+          {
+            "cad": 166.7,
+            "gct": 263.4,
+            "stride": 114.0,
+            "vo": 9.76,
+            "power": 280,
+            "hr": 170,
+            "km": 4
+          },
+          {
+            "cad": 166.1,
+            "gct": 266.9,
+            "stride": 109.6,
+            "vo": 9.62,
+            "power": 271,
+            "hr": 170,
+            "km": 5
+          },
+          {
+            "cad": 161.5,
+            "gct": 267.9,
+            "stride": 110.7,
+            "vo": 9.71,
+            "power": 276,
+            "hr": 171,
+            "km": 6
+          },
+          {
+            "cad": 162.0,
+            "gct": 272.6,
+            "stride": 109.6,
+            "vo": 9.55,
+            "power": 276,
+            "hr": 172,
+            "km": 7
+          },
+          {
+            "cad": 162.7,
+            "gct": 266.1,
+            "stride": 114.2,
+            "vo": 9.9,
+            "power": 291,
+            "hr": 173,
+            "km": 8
+          },
+          {
+            "cad": 163.5,
+            "gct": 272.7,
+            "stride": 112.1,
+            "vo": 9.77,
+            "power": 281,
+            "hr": 173,
+            "km": 9
+          },
+          {
+            "cad": 162.2,
+            "gct": 268.8,
+            "stride": 117.2,
+            "vo": 10.21,
+            "power": 297,
+            "hr": 175,
+            "km": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "atm",
+      "date": "2026-11-29",
+      "start": "06:00",
+      "name": "Amazing Thailand Marathon Bangkok - 10K",
+      "short": "ATM BKK 10K",
+      "place": "Sanam Luang, Ratchadamnoen Nai Rd (finish Na Phra That Rd)",
+      "bib": "",
+      "role": "Race 3 - PR attempt after Japan trip (Nov 23-27)",
+      "goalA": "Sub-54:00 (5:24/km) - not met: watch 54:38",
+      "goalB": "Tie with Saucony (54:38 watch vs 54:39 official) - chip time decides; HR 157 vs 169",
+      "plan": [
+        {
+          "km": "1-2",
+          "pace": "5:28-5:32",
+          "hr": "up to 168",
+          "cue": "Even start. Saucony's 5:10 opener cost a fade at km 5-7."
+        },
+        {
+          "km": "3-7",
+          "pace": "5:22-5:26",
+          "hr": "168-172",
+          "cue": "Lock in. Cadence 166+ when it starts to sag."
+        },
+        {
+          "km": "8-9",
+          "pace": "5:18-5:22",
+          "hr": "up to 175",
+          "cue": "Press only if HR is under 175."
+        },
+        {
+          "km": "10",
+          "pace": "open",
+          "hr": "175+",
+          "cue": "Empty it."
+        }
+      ],
+      "rule": "If sleep and legs are off after Japan, race for B (any PR) and run 5:28 even. GPS reads long on city courses, so pace by clock at the km markers: 27:00 at 5 km. 54:00 is about 5:18/km on the watch.",
+      "result": {
+        "time": "54:38",
+        "note": "watch, 10.09 km",
+        "best": "54:00",
+        "bestNote": "Strava best 10K inside the run",
+        "hr": "157 avg / 168 max",
+        "weather": "27 C, humidity 64%, no wind",
+        "shoes": "Megablast (new)"
+      },
+      "review": [
+        "Start: km 1-2 averaged 5:39, 7-11 s/km slower than plan in the crowd. About 20 s lost - line up further forward.",
+        "Middle: km 3-7 averaged 5:22, right on plan, but HR 158 was 10-14 bpm under the 168-172 target. You were running tempo, not race effort.",
+        "Km 8-9: 5:26 against a 5:18-5:22 plan, at HR 160. This is where the race was won or lost - HR said push, legs held back.",
+        "Finish: 5:16 for km 10 was the fastest of the race. Kick started too late - start pressing at km 6 next time.",
+        "Form: cadence fell from 170 to 165 in km 8-10. Strides on Fridays and the 4x4s at 12.0 km/h target this.",
+        "Next: for Pocari the HR target (158-166 to km 15) is what you held today. Trust it - today proved that effort is sustainable."
+      ],
+      "form": {
+        "source": "Garmin FR570 running dynamics",
+        "time": "54:38",
+        "dist": 10.09,
+        "hr": 157,
+        "power": 281,
+        "cad": 167.5,
+        "stride": 110.5,
+        "gct": 263.8,
+        "vo": 9.55,
+        "vr": 8.6,
+        "walkSec": 4,
+        "walks": "1 walk: 4 s at km 8",
+        "km": [
+          {
+            "cad": 169.8,
+            "gct": 263.7,
+            "stride": 103.6,
+            "vo": 9.06,
+            "power": 275,
+            "hr": 144,
+            "km": 1
+          },
+          {
+            "cad": 169.7,
+            "gct": 263.0,
+            "stride": 105.4,
+            "vo": 9.18,
+            "power": 285,
+            "hr": 155,
+            "km": 2
+          },
+          {
+            "cad": 168.4,
+            "gct": 261.0,
+            "stride": 111.4,
+            "vo": 9.53,
+            "power": 297,
+            "hr": 157,
+            "km": 3
+          },
+          {
+            "cad": 167.0,
+            "gct": 262.6,
+            "stride": 113.0,
+            "vo": 9.7,
+            "power": 288,
+            "hr": 158,
+            "km": 4
+          },
+          {
+            "cad": 168.1,
+            "gct": 261.5,
+            "stride": 111.9,
+            "vo": 9.57,
+            "power": 284,
+            "hr": 158,
+            "km": 5
+          },
+          {
+            "cad": 168.1,
+            "gct": 263.2,
+            "stride": 109.3,
+            "vo": 9.46,
+            "power": 269,
+            "hr": 159,
+            "km": 6
+          },
+          {
+            "cad": 166.7,
+            "gct": 263.7,
+            "stride": 112.5,
+            "vo": 9.71,
+            "power": 275,
+            "hr": 160,
+            "km": 7
+          },
+          {
+            "cad": 165.3,
+            "gct": 269.6,
+            "stride": 110.7,
+            "vo": 9.63,
+            "power": 270,
+            "hr": 161,
+            "km": 8
+          },
+          {
+            "cad": 165.8,
+            "gct": 265.6,
+            "stride": 112.2,
+            "vo": 9.75,
+            "power": 273,
+            "hr": 160,
+            "km": 9
+          },
+          {
+            "cad": 165.2,
+            "gct": 265.1,
+            "stride": 114.5,
+            "vo": 9.89,
+            "power": 290,
+            "hr": 162,
+            "km": 10
+          }
+        ],
+        "notes": [
+          "Same power (281 W) at 12 bpm less: 1.79 W per beat vs 1.66 (+8%). That is fitness, not technique.",
+          "Cadence still drops in the second half (170 -> 165). Saucony dropped harder (168 -> 161) and ground contact rose to 273 ms there.",
+          "Both finishes were sped up with a longer stride (117 / 114.5 cm) at the lowest cadence. Speed up with quicker steps, not longer ones.",
+          "Walking at water stations: 34 s at Saucony vs 4 s here. Pocari has 6-7 stations - drink on the move.",
+          "Contact time ~264 ms and vertical ratio under 9% are normal for 5:20/km. No need to change them."
+        ],
+        "drills": [
+          "Metronome at 170 spm for the last 2 km of Wed/Thu easy runs",
+          "Quick-feet finish in the last rep of the Dec 8 4x4 and Dec 29 3x3 km",
+          "Drink on the move on every Sunday long run",
+          "Single-leg strength (step-ups, single-leg RDL) on strength days",
+          "Friday strides: light, fast feet"
+        ]
+      }
+    },
+    {
+      "id": "pocari",
+      "date": "2027-01-17",
+      "start": "Block A starts 01:00-02:00",
+      "name": "POCARI SWEAT RUN Carnival 2027 - 21K",
+      "short": "Pocari 21K",
+      "place": "Huamark Indoor Stadium plaza, Bangkok",
+      "bib": "",
+      "role": "Half marathon, paid",
+      "goalA": "1:57-1:59 (5:33-5:39/km)",
+      "goalB": "Sub-2:00 (5:41/km); floor sub-2:03 if very hot",
+      "plan": [
+        {
+          "km": "1-3",
+          "pace": "5:42-5:46",
+          "hr": "under 160",
+          "cue": "Start near the front of Block A. ATM lost 20 s in the crowd; do not repeat it."
+        },
+        {
+          "km": "4-15",
+          "pace": "5:36-5:40",
+          "hr": "158-166",
+          "cue": "Lock in. Gel at km 7 and 14. Cadence 168+. KM 10 CHECK (see rule)."
+        },
+        {
+          "km": "16-19",
+          "pace": "hold",
+          "hr": "up to 172",
+          "cue": "Hold the pace, let HR rise."
+        },
+        {
+          "km": "20-21.1",
+          "pace": "open",
+          "hr": "172+",
+          "cue": "Empty the tank."
+        }
+      ],
+      "check": {
+        "at": "At km 10, check your heart rate",
+        "options": [
+          {
+            "if": "158 or lower, and feeling good",
+            "then": "Move to 5:30-5:33 per km (finish about 1:56-1:57)"
+          },
+          {
+            "if": "159-162",
+            "then": "Stay at 5:36-5:40"
+          },
+          {
+            "if": "163 or higher",
+            "then": "Hold 5:38 and protect sub-2:00"
+          }
+        ]
+      },
+      "notes": [
+        "Pace by the clock at the km markers until km 15, then by effort. GPS reads long on city courses.",
+        "Halfway is 59:50 for sub-2:00, or 58:50 for 1:58.",
+        "Back off at once if sciatic pain appears.",
+        "Shoes: Metaspeed Edge.",
+        "Why sub-2:00 is realistic: at ATM you held 5:22 per km at HR 158 for 8 km, and the 54:00 10K took only HR 157."
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "date": "2026-10-02",
+      "name": "Tempo + strides",
+      "pass": "Threshold blocks at HR 160-163 - confirmed threshold about 6:20/km"
+    },
+    {
+      "date": "2026-10-09",
+      "name": "4 x 4 min threshold effort",
+      "pass": "All reps HR 160-168 with no drift above 168; legs feel fresh after"
+    },
+    {
+      "date": "2026-10-18",
+      "name": "EMS RUN tune-up",
+      "pass": "58:30-60:00 at HR 166 or lower, finishing with a gear in hand"
+    },
+    {
+      "date": "2026-10-20",
+      "name": "Recovery run HR",
+      "pass": "Within 5 bpm of usual easy HR at the same pace"
+    },
+    {
+      "date": "2026-11-03",
+      "name": "Treadmill threshold speed",
+      "pass": "Done: belt 11.0 km/h held HR 158-169 by rep 2"
+    },
+    {
+      "date": "2026-11-11",
+      "name": "5 x 1000m at 10K effort",
+      "pass": "All 5 reps HR 166-175, rep 1 no faster than the rest"
+    },
+    {
+      "date": "2026-11-29",
+      "name": "ATM BKK 10K",
+      "pass": "Done: 54:38 watch (54:00 Strava best) - ties the PR at HR 157 vs 169. A missed, B pending chip time"
+    },
+    {
+      "date": "2026-12-08",
+      "name": "Norwegian 4x4 at 12.0 km/h",
+      "pass": "Last 2 min of reps 3-4 at HR 162-172 (Nov 17 at 11.0-11.5 topped out at 161-165)"
+    },
+    {
+      "date": "2026-12-15",
+      "name": "2 x 4 km at sub-2 HM pace",
+      "pass": "Both reps at 10.6-10.8 km/h, HR 158-166"
+    },
+    {
+      "date": "2026-12-22",
+      "name": "10K reality check 8x1 km",
+      "pass": "PASS: 7 reps at belt 11.4-11.6 (about 8.1 km at 10K pace), rep HR flat 155-158, peak 164 -> race for 1:57-1:59"
+    },
+    {
+      "date": "2026-12-27",
+      "name": "Big block: 7 km at 5:38 mid-run",
+      "pass": "Held 5:36-5:40 for 7 km at HR 158-166, easy finish stayed Z2"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "3 x 3 km at sub-2 HM pace",
+      "pass": "All reps at 10.6-10.8 km/h, HR 158-166, last rep controlled"
+    },
+    {
+      "date": "2027-01-03",
+      "name": "Dress rehearsal: 10 km at 5:36-5:40",
+      "pass": "HR up to 162 -> race for 1:57; HR 163-166 -> sub-2 plan at 5:38 even; no sciatic pain"
+    },
+    {
+      "date": "2027-01-17",
+      "name": "Pocari 21K",
+      "pass": "1:57-1:59 (A) / sub-2:00 (B)"
+    }
+  ],
+  "bestEfforts": {
+    "updated": "2026-11-29",
+    "source": "Strava best efforts (fastest segment inside any run; GPS courses read long, so race efforts can beat official times)",
+    "items": {
+      "5K": [
+        [
+          1582,
+          "2026-10-25"
+        ],
+        [
+          1601,
+          "2026-11-29"
+        ],
+        [
+          1690,
+          "2026-11-25"
+        ],
+        [
+          1717,
+          "2026-10-18"
+        ],
+        [
+          1718,
+          "2026-08-16"
+        ]
+      ],
+      "10K": [
+        [
+          3205,
+          "2026-10-25"
+        ],
+        [
+          3240,
+          "2026-11-29"
+        ],
+        [
+          3553,
+          "2026-08-16"
+        ],
+        [
+          3557,
+          "2026-11-25"
+        ],
+        [
+          3571,
+          "2026-10-18"
+        ]
+      ],
+      "15K": [
+        [
+          5820,
+          "2026-11-15"
+        ],
+        [
+          6298,
+          "2026-11-08"
+        ],
+        [
+          6350,
+          "2026-05-03"
+        ],
+        [
+          7014,
+          "2026-10-04"
+        ],
+        [
+          7037,
+          "2026-08-30"
+        ]
+      ],
+      "20K": [
+        [
+          8197,
+          "2026-11-08"
+        ],
+        [
+          8418,
+          "2026-05-03"
+        ],
+        [
+          9822,
+          "2026-08-30"
+        ],
+        [
+          9856,
+          "2026-08-23"
+        ]
+      ],
+      "Half": [
+        [
+          8640,
+          "2026-11-08"
+        ],
+        [
+          10259,
+          "2026-08-30"
+        ]
+      ]
+    },
+    "labels": {
+      "2026-05-03": "Siriraj HM (race)",
+      "2026-08-16": "ASICS META 10K (race)",
+      "2026-11-25": "Tokyo easy run",
+      "2026-11-15": "15 km long run",
+      "2026-11-08": "22 km long run",
+      "2026-10-04": "18 km long run",
+      "2026-08-30": "22 km long run",
+      "2026-08-23": "20 km long run"
+    }
+  },
+  "treadmillTable": {
+    "source": "https://www.hillrunner.com/calculators/treadmill-pace-conversions/",
+    "note": "Equivalent EFFORT on a flat road for each belt speed and incline (no wind on a treadmill makes 0% easier than the road). Converted from Hillrunner's mph / min-per-mile chart to km/h and min/km. 1% incline is about road effort at your speeds. This is effort, not what the watch shows: the FR570 wrist pace reads the belt 6-15% slow.",
+    "cols": [
+      0,
+      1
+    ],
+    "marks": {
+      "8.0": "Recovery jog (4x4 rests)",
+      "8.8": "Recovery",
+      "9.0": "Recovery",
+      "9.2": "Easy (start)",
+      "9.4": "Easy",
+      "9.5": "Easy",
+      "9.6": "Easy (top)",
+      "10.6": "HM pace (1%)",
+      "10.7": "HM pace",
+      "10.8": "HM pace",
+      "11.0": "Threshold",
+      "11.4": "10K reps",
+      "11.5": "10K reps",
+      "11.6": "10K reps",
+      "11.8": "4x4",
+      "12.0": "4x4",
+      "12.3": "4x4 surge"
+    },
+    "rows": [
+      {
+        "kmh": 8.0,
+        "belt": "7:30",
+        "eq": [
+          "7:49",
+          "7:20"
+        ]
+      },
+      {
+        "kmh": 8.2,
+        "belt": "7:19",
+        "eq": [
+          "7:38",
+          "7:10"
+        ]
+      },
+      {
+        "kmh": 8.4,
+        "belt": "7:09",
+        "eq": [
+          "7:27",
+          "7:00"
+        ]
+      },
+      {
+        "kmh": 8.5,
+        "belt": "7:04",
+        "eq": [
+          "7:22",
+          "6:56"
+        ]
+      },
+      {
+        "kmh": 8.6,
+        "belt": "6:59",
+        "eq": [
+          "7:16",
+          "6:51"
+        ]
+      },
+      {
+        "kmh": 8.7,
+        "belt": "6:54",
+        "eq": [
+          "7:11",
+          "6:46"
+        ]
+      },
+      {
+        "kmh": 8.8,
+        "belt": "6:49",
+        "eq": [
+          "7:06",
+          "6:42"
+        ]
+      },
+      {
+        "kmh": 9.0,
+        "belt": "6:40",
+        "eq": [
+          "6:57",
+          "6:33"
+        ]
+      },
+      {
+        "kmh": 9.2,
+        "belt": "6:31",
+        "eq": [
+          "6:48",
+          "6:25"
+        ]
+      },
+      {
+        "kmh": 9.4,
+        "belt": "6:23",
+        "eq": [
+          "6:39",
+          "6:18"
+        ]
+      },
+      {
+        "kmh": 9.5,
+        "belt": "6:19",
+        "eq": [
+          "6:35",
+          "6:14"
+        ]
+      },
+      {
+        "kmh": 9.6,
+        "belt": "6:15",
+        "eq": [
+          "6:31",
+          "6:10"
+        ]
+      },
+      {
+        "kmh": 9.8,
+        "belt": "6:07",
+        "eq": [
+          "6:23",
+          "6:03"
+        ]
+      },
+      {
+        "kmh": 10.0,
+        "belt": "6:00",
+        "eq": [
+          "6:15",
+          "5:56"
+        ]
+      },
+      {
+        "kmh": 10.2,
+        "belt": "5:53",
+        "eq": [
+          "6:08",
+          "5:49"
+        ]
+      },
+      {
+        "kmh": 10.4,
+        "belt": "5:46",
+        "eq": [
+          "6:01",
+          "5:43"
+        ]
+      },
+      {
+        "kmh": 10.6,
+        "belt": "5:40",
+        "eq": [
+          "5:54",
+          "5:37"
+        ]
+      },
+      {
+        "kmh": 10.7,
+        "belt": "5:36",
+        "eq": [
+          "5:51",
+          "5:34"
+        ]
+      },
+      {
+        "kmh": 10.8,
+        "belt": "5:33",
+        "eq": [
+          "5:48",
+          "5:31"
+        ]
+      },
+      {
+        "kmh": 11.0,
+        "belt": "5:27",
+        "eq": [
+          "5:41",
+          "5:25"
+        ]
+      },
+      {
+        "kmh": 11.2,
+        "belt": "5:21",
+        "eq": [
+          "5:35",
+          "5:20"
+        ]
+      },
+      {
+        "kmh": 11.4,
+        "belt": "5:16",
+        "eq": [
+          "5:29",
+          "5:14"
+        ]
+      },
+      {
+        "kmh": 11.5,
+        "belt": "5:13",
+        "eq": [
+          "5:26",
+          "5:12"
+        ]
+      },
+      {
+        "kmh": 11.6,
+        "belt": "5:10",
+        "eq": [
+          "5:23",
+          "5:09"
+        ]
+      },
+      {
+        "kmh": 11.8,
+        "belt": "5:05",
+        "eq": [
+          "5:18",
+          "5:04"
+        ]
+      },
+      {
+        "kmh": 12.0,
+        "belt": "5:00",
+        "eq": [
+          "5:13",
+          "4:59"
+        ]
+      },
+      {
+        "kmh": 12.2,
+        "belt": "4:55",
+        "eq": [
+          "5:08",
+          "4:55"
+        ]
+      },
+      {
+        "kmh": 12.3,
+        "belt": "4:53",
+        "eq": [
+          "5:05",
+          "4:52"
+        ]
+      },
+      {
+        "kmh": 12.4,
+        "belt": "4:50",
+        "eq": [
+          "5:03",
+          "4:50"
+        ]
+      },
+      {
+        "kmh": 12.6,
+        "belt": "4:46",
+        "eq": [
+          "4:58",
+          "4:45"
+        ]
+      },
+      {
+        "kmh": 12.8,
+        "belt": "4:41",
+        "eq": [
+          "4:53",
+          "4:41"
+        ]
+      },
+      {
+        "kmh": 13.0,
+        "belt": "4:37",
+        "eq": [
+          "4:49",
+          "4:37"
+        ]
+      }
+    ]
+  },
+  "judge": {
+    "2026-08-28": {
+      "qualKm": 4
+    },
+    "2026-09-04": {
+      "qualKm": 3
+    },
+    "2026-09-11": {
+      "qualKm": 5
+    },
+    "2026-09-18": {
+      "qualKm": 6
+    },
+    "2026-09-25": {
+      "qualKm": 5
+    },
+    "2026-10-02": {
+      "qualKm": 6
+    },
+    "2026-10-09": {
+      "qualKm": 4
+    },
+    "2026-11-01": {
+      "easyKm": 8
+    },
+    "2026-11-03": {
+      "qualKm": 4
+    },
+    "2026-11-08": {
+      "easyKm": 10
+    },
+    "2026-11-11": {
+      "qualKm": 4
+    },
+    "2026-11-15": {
+      "easyKm": 11
+    },
+    "2026-11-17": {
+      "qualKm": 3,
+      "verdict": {
+        "cls": "hi",
+        "label": "Partial",
+        "detail": "4x4 at belt 11.0-11.5 (plan 11.6-12.0): rep HR 151-161, peak 165, below the 167-176 target. Next 4x4 at 12.0 or 11.5 on 1%."
+      }
+    },
+    "2026-11-22": {
+      "easyKm": 8
+    },
+    "2026-12-06": {
+      "easyKm": 8
+    },
+    "2026-12-08": {
+      "qualKm": 3.2,
+      "verdict": {
+        "cls": "hi",
+        "label": "Partial",
+        "detail": "Reps at belt 11.5 (plan 11.8-12.0): last-3-min HR 154-159, peak 164, below the 164-174 target. Next 4x4 at 12.0 or 11.5 on 1%."
+      }
+    },
+    "2026-12-13": {
+      "easyKm": 11
+    },
+    "2026-12-15": {
+      "qualKm": 4
+    },
+    "2026-12-20": {
+      "easyKm": 13
+    },
+    "2026-12-22": {
+      "qualKm": 8,
+      "verdict": {
+        "cls": "ok",
+        "label": "Passed",
+        "detail": "Reality check PASS: 7 reps at belt 11.4-11.6 (about 8.1 km at 10K pace on the belt), rep HR flat at 155-158, peak 164. Race for 1:57-1:59."
+      }
+    },
+    "2026-12-27": {
+      "easyKm": 4
+    },
+    "2026-12-29": {
+      "qualKm": 4
+    },
+    "2027-01-03": {
+      "easyKm": 3
+    },
+    "2027-01-05": {
+      "qualKm": 5
+    }
+  }
+}

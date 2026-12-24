@@ -3,262 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Patrick — Running Dashboard</title>
+<title>Patrick runs — Today</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d63c17'/%3E%3Cpath d='M10 25V7h8a6 6 0 0 1 0 12h-4v6z' fill='%23fff'/%3E%3C/svg%3E">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="hub.css?v=1" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="hub.css?v=2" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" crossorigin="anonymous"></script>
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:start}
-.hero .bib{transform:rotate(1.4deg);transition:transform .25s} .hero .bib:hover{transform:none}
-.more{margin-top:14px;display:grid;gap:8px} .more a{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)} .more .num{font-size:24px;min-width:44px} .more small{color:var(--mute);margin-left:auto}
-.state{display:flex;gap:10px;align-items:baseline;margin:24px 0 0;font-weight:600} .state span{font-weight:400;color:var(--dim)}
-.today .notes{margin-top:22px}
-.go{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:baseline;margin-top:26px} .go .nx{color:var(--dim)} .go .nx b{color:var(--text);font-weight:600}
+.state{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:24px 0 0;font-weight:600} .state span{font-weight:400;color:var(--dim)}
+.today .notes{margin-top:22px} .go{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:baseline;margin-top:26px} .go .nx{color:var(--dim)} .go .nx b{color:var(--text);font-weight:600}
 .wkk{font-size:30px} .wkk i{font:500 15px var(--body);color:var(--mute)}
-
-.last{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 56px;padding:26px 28px;align-items:center}
-.last h3{font-weight:600;font-size:18px} .last .sub{color:var(--dim);font-size:14px;margin:2px 0 20px}
-.last .facts{gap:14px 34px}
-
-.kp{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--text)}
-.kp>div{padding:18px 16px 0 0} .kp>div+div{border-left:1px solid var(--line);padding-left:18px}
-.kp .l{font-weight:600;font-size:14px} .kp .num{font-size:52px;margin:10px 0 6px} .kp .num i{font:500 17px var(--body);color:var(--dim);margin-left:3px} .kp .s{font-size:13px;color:var(--mute)}
-
+.last{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;padding:26px 28px;align-items:end}
+.last h3{font-weight:600;font-size:18px} .last .sub{color:var(--dim);font-size:14px;margin:2px 0 20px} .last .facts{gap:14px 34px} .last .state{margin-top:20px;display:block} .tk{max-width:520px;margin-top:24px} .cap{font-size:13px;color:var(--mute);margin-bottom:10px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px} .ch{padding:22px 22px 16px;min-width:0} .ch.w{grid-column:1/-1}
-.ch h3{font-weight:600;font-size:16px} .ch p{font-size:13px;color:var(--mute);margin:2px 0 16px} .cv{position:relative;height:240px}
-
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
-table{width:100%;border-collapse:collapse} th{font-weight:500;font-size:13px;color:var(--mute);text-align:left;padding:0 14px 9px 0;border-bottom:2px solid var(--text)}
-td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums} td:last-child,th:last-child{padding-right:0}
-th.r,td.r{text-align:right} .rt td{white-space:nowrap} .rt tbody tr:hover td{background:var(--panel)}
-.rt td.ses{white-space:normal} .rt .ses i{display:inline-block;width:14px;height:5px;border-radius:1px;background:var(--tc);margin-right:9px;vertical-align:2px}
-.cmp td:first-child{color:var(--dim)} .cmp td.v{font-weight:600} .cmp .up{color:var(--ok)} .cmp .down{color:var(--warn)}
-.pb{display:flex;align-items:baseline;gap:18px;padding:13px 0;border-bottom:1px solid var(--line)} .pb:first-child{border-top:2px solid var(--text)}
-.pb .l{width:92px;font-weight:600} .pb .num{font-size:36px} .pb .num i{font:500 14px var(--body);color:var(--mute)} .pb .s{margin-left:auto;text-align:right;font-size:13px;color:var(--mute);line-height:1.4}
-
+.ch h3{font-weight:600;font-size:16px} .ch p{font-size:13px;color:var(--mute);margin:2px 0 16px} .cv{position:relative;height:230px}
+.rt td{white-space:nowrap} .rt td.ses{white-space:normal} .rt .ses i{display:inline-block;width:14px;height:5px;border-radius:1px;background:var(--tc);margin-right:9px;vertical-align:2px} .rt .vd{font-weight:600} #more{margin-top:14px}
+.kp{display:flex;flex-wrap:wrap;gap:20px 48px;margin-bottom:36px} .kp .num{font-size:44px} .kp .num i{font:500 16px var(--body);color:var(--dim);margin-left:3px} .kp small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+h4{font-size:15px;font-weight:600;margin-bottom:12px}
 #overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:300;color:var(--dim)}
-#err{display:none;margin-bottom:20px;padding:12px 16px;border-radius:10px;border:1px solid var(--bad);color:var(--bad)}
-@media(max-width:1000px){.hero{grid-template-columns:1fr;gap:36px} .hero .bib{max-width:380px;transform:none} .last{grid-template-columns:1fr} .two{grid-template-columns:1fr;gap:44px}
-  .kp{grid-template-columns:repeat(6,1fr)} .kp>div{grid-column:span 2} .kp>div:nth-child(n+4){grid-column:span 3;margin-top:22px} .kp>div:nth-child(4){border-left:0;padding-left:0}}
-@media(max-width:760px){.g2{grid-template-columns:1fr} .hero .bib{max-width:none} .last{padding:20px 18px} .ch{padding:18px 14px 12px}
-  .kp{grid-template-columns:1fr 1fr} .kp>div,.kp>div:nth-child(n+4){grid-column:auto;margin-top:0;padding:16px 0 4px;border-left:0} .kp>div:nth-child(even){padding-left:16px;border-left:1px solid var(--line)} .kp .num{font-size:42px}
-  .rt .c{display:none} td,th{padding-right:10px} .rt{font-size:14px}}
+@media(max-width:1000px){.last{grid-template-columns:1fr}}
+@media(max-width:760px){.g2{grid-template-columns:1fr} .last{padding:20px 18px} .ch{padding:18px 14px 12px} .rt{font-size:14px} .kp{gap:18px 32px} .kp .num{font-size:36px}}
 </style>
 </head>
 <body>
-<div id="overlay">Loading runs and plan…</div>
-
 <header class="hdr"><div class="hdr-in">
   <a class="brand" href="index.html">Patrick <b>runs</b></a>
-  <nav class="nav">
-    <a href="index.html" class="on">Dashboard</a>
-    <a href="training-plan.html">Plan</a>
-    <a class="x" href="https://worapratyy.github.io/patrick-race-hub/" target="_blank" rel="noopener">Race hub ↗</a>
-    <a class="x" href="workflow.html">Stack</a>
-  </nav>
+  <nav class="nav"><a href="index.html" class="on">Today</a><a href="training-plan.html">Plan</a><a href="race.html">Race</a></nav>
   <div class="sp"></div>
   <div class="sync" id="sync"></div>
   <button class="ib" onclick="HUB.toggleTheme()" aria-label="Switch light or dark mode" title="Light / dark">◐</button>
-  <button class="ib" id="syncBtn" onclick="boot()" aria-label="Refresh">↻<span class="tx">Refresh</span></button>
 </div></header>
-
+<div id="overlay">Loading your runs…</div>
 <main class="wrap">
   <div id="err"></div>
-  <section class="hero">
-    <div class="today rv" id="today"></div>
-    <div class="rv" style="animation-delay:.1s" id="races"></div>
-  </section>
+  <section class="hero"><div class="today rv" id="today"></div><div class="rv" style="animation-delay:.1s" id="races"></div></section>
 
   <section class="sec rv" style="animation-delay:.18s">
     <div class="sh"><h2>This week</h2><p id="wkTitle"></p><div class="r num wkk" id="wkKm"></div></div>
     <div class="wk" id="days"></div>
   </section>
 
-  <section class="sec">
-    <div class="sh"><h2>Last run</h2></div>
-    <div class="panel last" id="lr"></div>
-  </section>
+  <section class="sec" id="lastSec"><div class="sh"><h2>Last run</h2></div><div class="panel last" id="lr"></div></section>
 
-  <section class="sec">
-    <div class="sh"><h2>Season so far</h2></div>
-    <div class="kp" id="kpis"></div>
-  </section>
-
-  <section class="sec">
-    <div class="sh"><h2>Trends</h2></div>
+  <section class="sec"><div class="sh"><h2>Am I getting fitter?</h2></div>
     <div class="g2">
-      <div class="panel ch w"><h3>Weekly volume</h3><p>Solid bars are km run, outlines are km planned</p><div class="cv"><canvas id="cWeekly"></canvas></div></div>
+      <div class="panel ch"><h3>Metres per heartbeat</h3><p>Easy treadmill runs. Higher is fitter</p><div class="cv"><canvas id="cEng"></canvas></div></div>
       <div class="panel ch"><h3>Heart rate</h3><p>Average per run, last 90 days. The band is Zone 2</p><div class="cv"><canvas id="cHR"></canvas></div></div>
-      <div class="panel ch"><h3>Pace</h3><p>Min/km, higher is faster. The dashed line is a 4-run average</p><div class="cv"><canvas id="cPace"></canvas></div></div>
-    </div>
-  </section>
+      <div class="panel ch w"><h3>Weekly km</h3><p>Solid bars are km run, outlines are km planned</p><div class="cv"><canvas id="cWeekly"></canvas></div></div>
+    </div></section>
+
+  <section class="sec"><div class="sh"><h2>Recent runs</h2></div>
+    <table class="rt"><thead><tr><th>Date</th><th>Session</th><th class="r">Km</th><th class="r c">Pace</th><th class="r">HR</th><th class="r">Verdict</th></tr></thead><tbody id="rt"></tbody></table>
+    <button class="lnk" id="more" onclick="rows+=15;renderRuns()">Show older runs</button></section>
 
   <section class="sec">
-    <div class="sh"><h2>Recent runs</h2><p>Against the session planned that day</p></div>
-    <table class="rt"><thead><tr><th>Date</th><th>Planned session</th><th class="c">Where</th><th class="r">Km</th><th class="r">Pace</th><th class="r">HR</th><th class="r c">Cadence</th><th class="r c">Time</th></tr></thead><tbody id="rt"></tbody></table>
+    <details class="fold"><summary>Season numbers</summary><div><div class="kp" id="kpis"></div>
+      <div class="two"><div><h4>Last 4 weeks against the 4 before</h4><table><thead><tr><th></th><th class="r">Now</th><th class="r">Before</th><th class="r">Change</th></tr></thead><tbody id="sum"></tbody></table></div>
+      <div><h4>Long runs</h4><table><thead><tr><th>Date</th><th class="r">Km</th><th class="r">Pace</th><th class="r">HR</th><th class="r">HR rise</th></tr></thead><tbody id="longs"></tbody></table><p class="mute" style="font-size:13px;margin-top:10px">HR rise is the second half against the first. Under 5 is well paced; over 8 means a fast start or heat.</p></div></div></div></details>
   </section>
-
-  <section class="sec two">
-    <div><div class="sh"><h2>Last 4 weeks</h2><p>Against the 4 before</p></div>
-      <table class="cmp"><thead><tr><th></th><th class="r">Now</th><th class="r">Before</th><th class="r">Change</th></tr></thead><tbody id="sum"></tbody></table></div>
-    <div><div class="sh"><h2>Best paces</h2><p>From runs near each distance</p></div><div id="prs"></div></div>
-  </section>
-
-  <footer class="foot"><span>Runs come from Strava, the plan from the training plan page.</span>
-    <a class="lnk" href="https://github.com/worapratyy/patrick-running-hub/actions/workflows/sync-strava.yml" target="_blank" rel="noopener">Run Strava sync ↗</a></footer>
 </main>
 
-<script src="hub.js?v=1"></script>
+<script src="hub.js?v=2"></script>
 <script>
 'use strict';
-const {TODAY,esc,at,addDays,monday,sdt,dow,long,isRun,shortName,typeName,zonesOn,zoneNo} = HUB;
-let PLAN = {}, RUNS = [];
+const {TODAY,esc,addDays,monday,sdt,dow,long,isRun,shortName,typeName,zonesOn,zoneNo,ps,clock} = HUB;
+let PLAN = {}, RUNS = [], RACE = {}, rows = 8;
 const $ = id => document.getElementById(id);
-const ps = (m,s) => `${m}:${String(s).padStart(2,'0')}`;
-const pf = r => r.pM + r.pS/60;
-const fp = v => { const t=Math.round(v*60); return ps(Math.floor(t/60),t%60); };
-const fkm = k => k>=100 ? k.toFixed(0) : k.toFixed(1);
-function hms(s){ s=Math.round(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:ps(m,x); }
-const secs = r => (r.pM*60+r.pS)*r.dist;
-const inZ2 = r => zoneNo(r.hr,r.date)===2, hrCls = r => !r.hr?'':zoneNo(r.hr,r.date)<=2?'ok':'hi';
-const runsOn = d => RUNS.filter(r=>r.date===d);
-function dayRun(d){ const rs=runsOn(d); if(!rs.length)return null; const dist=rs.reduce((t,r)=>t+r.dist,0); const r=rs.reduce((a,b)=>b.dist>a.dist?b:a); return {...r,dist}; }
+const pf = r => r.pM + r.pS/60, fp = v => clock(v*60), day = d => HUB.dayRun(RUNS,d), judge = d => (RACE.judge||{})[d], vOf = d => HUB.verdict(d,PLAN[d],day(d),judge(d));
+const inZ2 = r => zoneNo(r.hr,r.date)===2;
 const fact = (v,u,l) => `<div><div class="num">${v}${u?`<i>${u}</i>`:''}</div><small>${l}</small></div>`;
-
-// The plan is read straight from training-plan.html, the single source of truth
-async function loadPlan(){
-  const html = await (await fetch('training-plan.html?_='+Date.now())).text();
-  const start = html.indexOf('const PLAN = {'); if(start<0) throw new Error('PLAN not found in training-plan.html');
-  const end = html.indexOf('\n};', start);
-  const plan = new Function('return ' + html.slice(start+'const PLAN = '.length, end+2))();
-  try{ const ov=JSON.parse(localStorage.getItem('tp_overrides')||'{}'); for(const d in ov) if(plan[d]) plan[d]={...plan[d],...ov[d]}; }catch(e){}
-  return plan;
-}
+const say = v => v ? `<div class="state ${v.cls}">${esc(v.label)} <span>${esc(HUB.nd(v.detail||''))}</span></div>` : '';
 
 function renderToday(){
-  const s = PLAN[TODAY], r = dayRun(TODAY), el = $('today');
-  const nextD = Object.keys(PLAN).sort().find(d=>d>TODAY && isRun(PLAN[d]));
-  el.className = `today rv t-${s?s.type:'rest'}`;
+  const s = PLAN[TODAY], r = day(TODAY), nextD = Object.keys(PLAN).sort().find(d=>d>TODAY && isRun(PLAN[d]));
   let h = `<div class="date">Today, ${long(TODAY)}</div><div class="ty">${s?typeName(s.type):'off plan'}</div><h1>${esc(s?shortName(s.name):'Nothing planned')}</h1>`;
-  if(r){
-    const easy = s && ['easy','long','shakeout'].includes(s.type), hot = easy && r.hr && zoneNo(r.hr,TODAY)>2, extra = !isRun(s);
-    h += `<div class="facts">${fact(r.dist.toFixed(2),'km','run today')}${fact(ps(r.pM,r.pS),'/km','average pace')}${r.hr?fact(Math.round(r.hr),'bpm',`Zone ${zoneNo(r.hr,TODAY)}`):''}</div>
-      <div class="state ${hot||extra?'hi':'ok'}">${extra?'Extra run':hot?'Done, but hot':'Done'}<span>${extra?'This was a rest day. Fine now and then, but it costs recovery.':hot?'Heart rate went above Zone 2. Go slower next time.':'Synced from Strava.'}</span></div>`;
-  } else if(isRun(s)) h += `<div class="facts">${s.km?fact(s.km,'km','distance'):''}${s.pace?fact(esc(s.pace),'','pace'):''}${s.hr?fact(esc(s.hr),'','heart rate'):''}</div>`;
-  if(s) h += HUB.notes((s.notes||'').replace(/^✅ COMPLETED[^\n]*\n[^\n]*\n?/,''));
+  if(r) h += `<div class="facts">${fact(r.dist.toFixed(2),'km','run today')}${fact(ps(r.pM,r.pS),'/km','average pace')}${r.hr?fact(Math.round(r.hr),'bpm',`Zone ${zoneNo(r.hr,TODAY)}`):''}</div>${say(vOf(TODAY))}${HUB.kmBars(r)?`<div class="tk"><div class="cap">Heart rate, km by km</div>${HUB.kmBars(r)}</div>`:''}`;
+  else if(isRun(s)) h += `<div class="facts">${s.km?fact(s.km,'km','distance'):''}${s.pace&&s.pace!=='by HR'?fact(esc(s.pace),'','pace'):''}${s.hr?fact(esc(s.hr),'','heart rate'):''}</div>`;
+  if(s&&!r) h += HUB.notes(s.notes);
   h += `<div class="go"><a class="lnk" href="training-plan.html#${TODAY}">Open in the plan →</a>${nextD?`<span class="nx">Next run: <b>${esc(shortName(PLAN[nextD].name))}</b>, ${dow(nextD)} ${sdt(nextD)}</span>`:''}</div>`;
-  el.innerHTML = h;
-}
-
-function renderRaces(){
-  const races = Object.entries(PLAN).filter(([d,s])=>s.type==='race' && d>=TODAY && s.status!=='done').sort(([a],[b])=>a.localeCompare(b));
-  if(!races.length){ $('races').innerHTML = `<div class="panel" style="padding:24px">No race planned yet.</div>`; return; }
-  const [d0,s0] = races[0];
-  $('races').innerHTML = HUB.bib(d0,s0,`href="training-plan.html#${d0}"`) + (races.length>1?`<div class="more">${races.slice(1,4).map(([d,s])=>`<a href="training-plan.html#${d}"><span class="num">${HUB.daysUntil(d)}</span><span>${esc(shortName(s.name))}</span><small>${sdt(d)}</small></a>`).join('')}</div>`:'');
+  $('today').className = `today rv t-${s?s.type:'rest'}`; $('today').innerHTML = h;
+  const d0 = Object.keys(PLAN).sort().find(d=>d>=TODAY && PLAN[d].type==='race' && PLAN[d].status!=='done');
+  $('races').innerHTML = d0 ? HUB.bib(d0,PLAN[d0],'href="race.html"') : '<div class="panel" style="padding:24px">No race planned yet.</div>';
 }
 
 function renderWeek(){
-  const mon = monday(TODAY), days=[...Array(7)].map((_,i)=>addDays(mon,i)).map(date=>({date,s:PLAN[date],act:dayRun(date)?.dist||0,attrs:`href="training-plan.html#${date}"`}));
+  const mon = monday(TODAY), days=[...Array(7)].map((_,i)=>addDays(mon,i)).map(date=>({date,s:PLAN[date],act:day(date)?.dist||0,attrs:`href="training-plan.html#${date}"`}));
   const plan = days.reduce((t,{s,act})=>t+(isRun(s)?(s.status==='done'&&!act?0:+s.km||0):0),0), act = days.reduce((t,d)=>t+d.act,0);
-  $('days').innerHTML = HUB.week(days);
-  $('wkTitle').textContent = `${sdt(mon)} to ${sdt(addDays(mon,6))}`;
-  $('wkKm').innerHTML = `${act.toFixed(1)} <i>of ${plan.toFixed(0)} km</i>`;
+  $('days').innerHTML = HUB.week(days); $('wkTitle').textContent = `${sdt(mon)} to ${sdt(addDays(mon,6))}`; $('wkKm').innerHTML = `${act.toFixed(1)} <i>of ${plan.toFixed(0)} km</i>`;
 }
 
-function renderStats(){
-  const last = RUNS[RUNS.length-1], lp = PLAN[last.date];
-  $('lr').innerHTML = `<div><h3>${esc(lp?shortName(lp.name):last.name||'Run')}</h3><div class="sub">${long(last.date)}, ${last.indoor?'treadmill':'outdoors'}${lp?'':', not in the plan'}</div>
-    <div class="facts">${fact(last.dist.toFixed(2),'km','distance')}${fact(ps(last.pM,last.pS),'/km',last.indoor?'watch pace':'pace')}${fact(hms(secs(last)),'','moving time')}${last.cad?fact(Math.round(last.cad),'spm','cadence'):''}</div></div>
-    <div>${last.hr?`<small class="mute">Average heart rate</small>${HUB.zoneStrip(last.hr,last.date)}`:'<span class="mute">No heart rate recorded</span>'}</div>`;
+function renderLast(){
+  const d = RUNS[RUNS.length-1].date, r = day(d), s = PLAN[d], bars = HUB.kmBars(r);
+  $('lastSec').style.display = d===TODAY ? 'none' : ''; // today's run is already at the top
+  $('lr').innerHTML = `<div><h3>${esc(s?shortName(s.name):r.name||'Run')}</h3><div class="sub">${long(d)}, ${r.indoor?'treadmill':'outdoors'}</div>
+    <div class="facts">${fact(r.dist.toFixed(2),'km','distance')}${fact(ps(r.pM,r.pS),'/km',r.indoor?'watch pace':'pace')}${r.hr?fact(Math.round(r.hr),'bpm','heart rate'):''}${r.cad?fact(Math.round(r.cad),'spm','cadence'):''}</div>${say(vOf(d))}</div>
+    <div><div class="cap">${bars?'Heart rate, km by km':'Average heart rate'}</div>${bars||(r.hr?HUB.zoneStrip(r.hr,d):'<span class="mute">Not recorded</span>')}</div>`;
+}
 
-  const total = RUNS.reduce((t,r)=>t+r.dist,0), rec = RUNS.filter(r=>r.date>=addDays(TODAY,-90)&&r.hr), z2 = rec.filter(inZ2).length;
-  const lng = RUNS.reduce((a,b)=>b.dist>a.dist?b:a);
+function renderRuns(){
+  const ds = [...new Set(RUNS.map(r=>r.date))].reverse();
+  $('rt').innerHTML = ds.slice(0,rows).map(d=>{ const r=day(d),s=PLAN[d],v=vOf(d);
+    return `<tr><td>${dow(d)} ${sdt(d)}</td><td class="ses t-${s?s.type:'rest'}"><i></i>${s?esc(shortName(s.name)):'<span class="mute">Not in the plan</span>'}</td><td class="r">${r.dist.toFixed(1)}</td><td class="r c">${ps(r.pM,r.pS)}</td><td class="r">${r.hr?Math.round(r.hr):'—'}</td><td class="r vd ${v?v.cls:''}" title="${esc(v&&v.detail||'')}">${v?esc(v.label):''}</td></tr>`; }).join('');
+  $('more').style.display = rows<ds.length?'':'none';
+}
+
+function renderNumbers(){
+  const total = RUNS.reduce((t,r)=>t+r.dist,0), rec = RUNS.filter(r=>r.date>=addDays(TODAY,-90)&&r.hr), z2 = rec.filter(inZ2).length, lng = RUNS.reduce((a,b)=>b.dist>a.dist?b:a);
   let streak=0; for(let i=0;i<60;i++){ const w=addDays(monday(TODAY),-7*i); if(RUNS.some(r=>monday(r.date)===w))streak++; else if(i>0)break; }
-  const past = Object.entries(PLAN).filter(([d,s])=>d<TODAY&&isRun(s)), hit = past.filter(([d])=>dayRun(d)).length;
-  const k = (l,v,u,s)=>`<div><div class="l">${l}</div><div class="num">${v}<i>${u}</i></div><div class="s">${s}</div></div>`;
-  $('kpis').innerHTML = k('Distance',fkm(total),'km',`${RUNS.length} runs since ${sdt(RUNS[0].date)}`)
-    + k('Plan followed',past.length?Math.round(hit/past.length*100):'—','%',`${hit} of ${past.length} planned runs`)
-    + k('In Zone 2',rec.length?Math.round(z2/rec.length*100):'—','%',`${z2} of ${rec.length} runs, last 90 days`)
-    + k('Longest run',fkm(lng.dist),'km',sdt(lng.date))
-    + k('Streak',streak,'weeks','with at least one run');
-
-  const T=[['5 km',5,1.5],['10 km',10,2],['Half',21.1,3],['Marathon',42.2,5]];
-  $('prs').innerHTML = T.map(([l,t,tol])=>{
-    const c=RUNS.filter(r=>r.dist>=t-tol&&r.dist<=t+tol&&r.pM>0&&r.pM<15);
-    if(!c.length) return `<div class="pb"><div class="l">${l}</div><div class="mute">No run yet</div></div>`;
-    const b=c.reduce((a,r)=>pf(r)<pf(a)?r:a);
-    return `<div class="pb"><div class="l">${l}</div><div class="num">${ps(b.pM,b.pS)} <i>/km</i></div><div class="s">about ${hms((b.pM*60+b.pS)*t)}<br>${fkm(b.dist)} km on ${sdt(b.date)}</div></div>`;
-  }).join('');
-
-  $('rt').innerHTML = [...RUNS].reverse().slice(0,12).map(r=>{ const s=PLAN[r.date];
-    return `<tr><td>${dow(r.date)} ${sdt(r.date)}</td><td class="ses t-${s?s.type:'rest'}"><i></i>${s?esc(shortName(s.name)):'<span class="mute">Not in the plan</span>'}</td><td class="c">${r.indoor?'Treadmill':'Outdoors'}</td>
-      <td class="r">${r.dist.toFixed(1)}</td><td class="r">${ps(r.pM,r.pS)}</td><td class="r ${hrCls(r)}">${r.hr?Math.round(r.hr):'—'}</td><td class="r c">${r.cad?Math.round(r.cad):'—'}</td><td class="r c">${hms(secs(r))}</td></tr>`; }).join('');
-
+  const past = Object.keys(PLAN).filter(d=>d<TODAY&&isRun(PLAN[d])), hit = past.filter(d=>day(d)).length;
+  $('kpis').innerHTML = fact(total.toFixed(0),'km',`${RUNS.length} runs since ${sdt(RUNS[0].date)}`) + fact(past.length?Math.round(hit/past.length*100):'—','%',`of planned runs done`) + fact(rec.length?Math.round(z2/rec.length*100):'—','%','of runs in Zone 2, last 90 days') + fact(lng.dist.toFixed(1),'km',`longest run, ${sdt(lng.date)}`) + fact(streak,'weeks','in a row with a run');
   const c4=addDays(TODAY,-28), c8=addDays(TODAY,-56), L=RUNS.filter(r=>r.date>=c4), P=RUNS.filter(r=>r.date>=c8&&r.date<c4);
-  const sum=(a,f)=>a.reduce((t,r)=>t+f(r),0), avg=(a,f)=>a.length?sum(a,f)/a.length:null;
-  const pair=(ok,f)=>[L,P].map(a=>avg(a.filter(ok),f));
+  const sum=(a,f)=>a.reduce((t,r)=>t+f(r),0), avg=(a,f)=>a.length?sum(a,f)/a.length:null, pair=(ok,f)=>[L,P].map(a=>avg(a.filter(ok),f));
   const row=(l,[a,b],show,diff,dir,min)=>{ let c='—'; if(a!=null&&b!=null){ const d=a-b; c=Math.abs(d)<min?'<span class="mute">steady</span>':`<span class="${!dir?'':d*dir>0?'up':'down'}">${d>0?'+':'−'}${diff(Math.abs(d))}</span>`; }
     return `<tr><td>${l}</td><td class="r v">${a==null?'—':show(a)}</td><td class="r">${b==null?'—':show(b)}</td><td class="r">${c}</td></tr>`; };
-  const n1=x=>x.toFixed(1), n0=x=>x.toFixed(0), z2p=a=>{const h=a.filter(r=>r.hr);return h.length?h.filter(inZ2).length/h.length*100:null}, mx=a=>a.length?Math.max(...a.map(r=>r.dist)):null;
-  $('sum').innerHTML = row('Km per week',[sum(L,r=>r.dist)/4,sum(P,r=>r.dist)/4],n1,n1,1,.5) + row('Runs per week',[L.length/4,P.length/4],n1,n1,1,.2)
-    + row('Average pace',pair(r=>r.pM<12,pf),fp,x=>Math.round(x*60)+' s',-1,.03) + row('Average HR',pair(r=>r.hr,r=>r.hr),n0,n0,-1,.5)
-    + row('Runs in Zone 2',[z2p(L),z2p(P)],x=>n0(x)+'%',x=>n0(x)+'%',1,1) + row('Cadence',pair(r=>r.cad,r=>r.cad),n0,n0,1,.5) + row('Longest run',[mx(L),mx(P)],n1,n1,0,.1);
+  const n1=x=>x.toFixed(1), n0=x=>x.toFixed(0), z2p=a=>{const h=a.filter(r=>r.hr);return h.length?h.filter(inZ2).length/h.length*100:null};
+  $('sum').innerHTML = row('Km per week',[sum(L,r=>r.dist)/4,sum(P,r=>r.dist)/4],n1,n1,1,.5) + row('Runs per week',[L.length/4,P.length/4],n1,n1,1,.2) + row('Average pace',pair(r=>r.pM<12,pf),fp,x=>Math.round(x*60)+' s',-1,.03)
+    + row('Average HR',pair(r=>r.hr,r=>r.hr),n0,n0,-1,.5) + row('Runs in Zone 2',[z2p(L),z2p(P)],x=>n0(x)+'%',x=>n0(x)+'%',1,1) + row('Cadence',pair(r=>r.cad,r=>r.cad),n0,n0,1,.5);
+  $('longs').innerHTML = RUNS.filter(r=>r.dist>=12&&!/tempo|race/.test(PLAN[r.date]?.type)).slice(-6).reverse().map(r=>{ const d=HUB.drift(r); return `<tr><td>${sdt(r.date)}</td><td class="r">${r.dist.toFixed(1)}</td><td class="r">${ps(r.pM,r.pS)}</td><td class="r">${r.hr?Math.round(r.hr):'—'}</td><td class="r ${d==null?'':d<=5?'ok':d<=8?'hi':'bad'}">${d==null?'—':(d>0?'+':'−')+Math.abs(d).toFixed(0)}</td></tr>`; }).join('');
 }
 
 const CH={};
 function mk(id,cfg){ if(CH[id])CH[id].destroy(); CH[id]=new Chart($(id),cfg); }
 function renderCharts(){
-  const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const A=(hex,a)=>{const n=parseInt(hex.replace('#',''),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
-  const TX=C('--text'),MU=C('--mute'),TR=C('--track'),OK=C('--easy'),WA=C('--warn'),LN=C('--line');
-  Chart.defaults.color=MU; Chart.defaults.borderColor=LN; Chart.defaults.font.family="'Instrument Sans',sans-serif"; Chart.defaults.font.size=12;
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const base={responsive:true,maintainAspectRatio:false,animation:calm?false:{duration:500}}, x={grid:{display:false},border:{color:C('--line2')},ticks:{maxRotation:0,autoSkipPadding:18}}, grid={color:LN}, b0={display:false};
+  if(!window.Chart) return;
+  const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(), A=(hex,a)=>{const n=parseInt(hex.replace('#',''),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+  const TX=C('--text'),TR=C('--track'),OK=C('--easy'),WA=C('--warn'),LN=C('--line');
+  Chart.defaults.color=C('--mute'); Chart.defaults.borderColor=LN; Chart.defaults.font.family="'Instrument Sans',sans-serif"; Chart.defaults.font.size=12;
+  const base={responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion:reduce)').matches?false:{duration:500}}, x={grid:{display:false},border:{color:C('--line2')},ticks:{maxRotation:0,autoSkipPadding:18}}, y={grid:{color:LN},border:{display:false}};
   const tip=cb=>({legend:{display:false},tooltip:{backgroundColor:TX,titleColor:C('--bg'),bodyColor:C('--bg'),padding:10,displayColors:false,...cb}});
-
   const cur=monday(TODAY), weeks=[...Array(18)].map((_,i)=>addDays(cur,7*(i-13)));
-  const act=weeks.map(w=>w>cur?null:+RUNS.filter(r=>monday(r.date)===w).reduce((t,r)=>t+r.dist,0).toFixed(1));
-  const pln=weeks.map(w=>{ let t=0; for(let i=0;i<7;i++){const s=PLAN[addDays(w,i)]; if(isRun(s))t+=+s.km||0;} return t?+t.toFixed(1):null; });
   mk('cWeekly',{type:'bar',data:{labels:weeks.map(sdt),datasets:[
-    {label:'Planned',data:pln,backgroundColor:'transparent',borderColor:A(TX,.45),borderWidth:1.5,borderRadius:4,grouped:false,order:2,barPercentage:.82},
-    {label:'Run',data:act,backgroundColor:weeks.map(w=>w===cur?TR:A(TX,.34)),borderRadius:4,grouped:false,barPercentage:.82,order:1}
-  ]},options:{...base,plugins:tip({callbacks:{title:i=>'Week of '+i[0].label,label:c=>`${c.dataset.label}: ${c.parsed.y??0} km`}}),scales:{x,y:{beginAtZero:true,grid,border:b0,ticks:{maxTicksLimit:5,callback:v=>v+' km'}}}}});
+    {label:'Planned',data:weeks.map(w=>+[...Array(7)].reduce((t,_,i)=>{const s=PLAN[addDays(w,i)];return t+(isRun(s)?+s.km||0:0)},0).toFixed(1)||null),backgroundColor:'transparent',borderColor:A(TX,.45),borderWidth:1.5,borderRadius:4,grouped:false,order:2,barPercentage:.82},
+    {label:'Run',data:weeks.map(w=>w>cur?null:+RUNS.filter(r=>monday(r.date)===w).reduce((t,r)=>t+r.dist,0).toFixed(1)),backgroundColor:weeks.map(w=>w===cur?TR:A(TX,.34)),borderRadius:4,grouped:false,barPercentage:.82,order:1}
+  ]},options:{...base,plugins:tip({callbacks:{title:i=>'Week of '+i[0].label,label:c=>`${c.dataset.label}: ${c.parsed.y??0} km`}}),scales:{x,y:{...y,beginAtZero:true,ticks:{maxTicksLimit:5,callback:v=>v+' km'}}}}});
 
-  const rec=RUNS.filter(r=>r.date>=addDays(TODAY,-90));
+  const rec=RUNS.filter(r=>r.date>=addDays(TODAY,-90)), quiet={borderWidth:0,pointRadius:0,pointHitRadius:0,stepped:true};
   mk('cHR',{type:'line',data:{labels:rec.map(r=>sdt(r.date)),datasets:[
-    {data:rec.map(r=>zonesOn(r.date)[2]-1),borderWidth:0,pointRadius:0,pointHitRadius:0,stepped:true,fill:'+1',backgroundColor:A(OK,.17)},
-    {data:rec.map(r=>zonesOn(r.date)[1]),borderWidth:0,pointRadius:0,pointHitRadius:0,stepped:true,fill:false},
-    {label:'HR',data:rec.map(r=>r.hr||null),borderColor:A(TX,.3),borderWidth:1.5,tension:.25,spanGaps:true,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:rec.map(r=>r.hr&&zoneNo(r.hr,r.date)<=2?OK:WA),pointBorderWidth:0}
-  ]},options:{...base,plugins:tip({filter:i=>i.datasetIndex===2,callbacks:{label:c=>`${Math.round(c.parsed.y)} bpm, Zone ${zoneNo(c.parsed.y,rec[c.dataIndex].date)}`}}),scales:{x,y:{suggestedMin:120,suggestedMax:172,grid,border:b0,ticks:{maxTicksLimit:6}}}}});
+    {...quiet,data:rec.map(r=>zonesOn(r.date)[2]-1),fill:'+1',backgroundColor:A(OK,.17)},{...quiet,data:rec.map(r=>zonesOn(r.date)[1]),fill:false},
+    {data:rec.map(r=>r.hr||null),borderColor:A(TX,.3),borderWidth:1.5,tension:.25,spanGaps:true,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:rec.map(r=>r.hr&&zoneNo(r.hr,r.date)<=2?OK:WA),pointBorderWidth:0}
+  ]},options:{...base,plugins:tip({filter:i=>i.datasetIndex===2,callbacks:{label:c=>`${Math.round(c.parsed.y)} bpm, Zone ${zoneNo(c.parsed.y,rec[c.dataIndex].date)}`}}),scales:{x,y:{...y,suggestedMin:120,suggestedMax:172,ticks:{maxTicksLimit:6}}}}});
 
-  const pr=rec.filter(r=>r.pM>0&&r.pM<12), pv=pr.map(r=>+pf(r).toFixed(3)), roll=pv.map((_,i)=>i<3?null:+(pv.slice(i-3,i+1).reduce((a,b)=>a+b,0)/4).toFixed(3));
-  mk('cPace',{type:'line',data:{labels:pr.map(r=>sdt(r.date)),datasets:[
-    {label:'Pace',data:pv,borderColor:A(TX,.3),borderWidth:1.5,tension:.25,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:TX,pointBorderWidth:0},
-    {label:'4-run average',data:roll,borderColor:TR,borderDash:[6,4],borderWidth:2.5,tension:.3,pointRadius:0}
-  ]},options:{...base,plugins:tip({callbacks:{label:c=>`${c.dataset.label}: ${fp(c.parsed.y)}/km`}}),scales:{x,y:{reverse:true,grid,border:b0,ticks:{maxTicksLimit:6,callback:fp}}}}});
+  // aerobic engine: easy treadmill runs only, so heat and hills don't skew it
+  const eng=RUNS.filter(r=>r.date>='2026-03-01'&&r.hr&&r.indoor&&r.dist>=4&&r.hr<=158&&!/tempo|race/.test(PLAN[r.date]?.type)&&!/tempo|interval|race/i.test(r.name)), ev=eng.map(r=>+(60000/HUB.secs(r)/r.hr).toFixed(3));
+  mk('cEng',{type:'line',data:{labels:eng.map(r=>sdt(r.date)),datasets:[
+    {label:'5-run average',data:ev.map((_,i)=>{const w=ev.slice(Math.max(0,i-4),i+1);return +(w.reduce((a,b)=>a+b,0)/w.length).toFixed(3)}),borderColor:TR,borderWidth:3,tension:.3,pointRadius:0,pointHitRadius:0},
+    {label:'Run',data:ev,showLine:false,pointRadius:3.5,pointHoverRadius:6,pointBackgroundColor:A(TX,.4),pointBorderWidth:0}
+  ]},options:{...base,plugins:tip({filter:i=>i.datasetIndex===1,callbacks:{label:c=>{const r=eng[c.dataIndex];return `${c.parsed.y.toFixed(2)} m per beat: ${ps(r.pM,r.pS)}/km at ${Math.round(r.hr)} bpm`}}}),scales:{x,y:{...y,ticks:{maxTicksLimit:5,callback:v=>v.toFixed(2)}}}}});
 }
 document.addEventListener('themechange',()=>{ if(RUNS.length) renderCharts(); });
 
-async function boot(){
-  const btn=$('syncBtn'); btn.disabled=true; $('err').style.display='none';
+(async()=>{
+  const fail=(t,e)=>{ console.warn(e); $('err').textContent=t; $('err').style.display='block'; };
   try{
-    const [rd, plan] = await Promise.all([
-      fetch('data/runs.json?_='+Date.now()).then(r=>{ if(!r.ok)throw new Error('runs.json HTTP '+r.status); return r.json(); }),
-      loadPlan().catch(e=>{ console.warn(e); return {}; })
-    ]);
-    PLAN = plan;
-    RUNS = (rd.runs||[]).filter(r=>r.date>='2026-01-14').sort((a,b)=>a.date.localeCompare(b.date));
-    if(!RUNS.length) throw new Error('no runs in runs.json');
-    $('sync').textContent = rd.last_synced_at ? 'Synced '+new Date(rd.last_synced_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok',hour12:false}) : '';
-    if(!Object.keys(PLAN).length){ $('err').textContent='Could not read the training plan, so this shows runs only.'; $('err').style.display='block'; }
-    renderToday(); renderRaces(); renderWeek(); renderStats(); renderCharts();
-  }catch(e){
-    $('err').textContent = 'Cannot load your data: '+e.message; $('err').style.display='block';
-  }finally{ $('overlay').style.display='none'; btn.disabled=false; }
-}
-boot();
+    const [rd,plan,race] = await Promise.all([HUB.loadRuns(), HUB.loadPlan().catch(e=>{fail('Could not read the training plan, so this shows runs only.',e);return {}}), HUB.loadRace().catch(()=>({}))]);
+    RUNS=rd.runs; PLAN=plan; RACE=race; if(!RUNS.length) throw new Error('no runs in runs.json');
+    if(rd.synced) $('sync').textContent='Synced '+new Date(rd.synced).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok',hour12:false});
+    renderToday(); renderWeek(); renderLast(); renderRuns(); renderNumbers(); renderCharts();
+  }catch(e){ fail('Cannot load your runs: '+e.message,e); }
+  finally{ $('overlay').style.display='none'; }
+})();
 </script>
 </body>
 </html>

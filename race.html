@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patrick runs — Race</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d63c17'/%3E%3Cpath d='M10 25V7h8a6 6 0 0 1 0 12h-4v6z' fill='%23fff'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="hub.css?v=2" rel="stylesheet">
+
+<style>
+.today h1{font-size:clamp(44px,6.6vw,84px)} .today .facts{gap:16px 44px}
+.seg-l{display:grid} .seg-l>div{display:grid;grid-template-columns:110px 150px 130px minmax(0,1fr);gap:4px 20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)} .seg-l>div:first-child{border-top:2px solid var(--text)}
+.seg-l .num{font-size:28px} .seg-l small{display:block;font-size:13px;color:var(--mute)} .seg-l p{color:var(--dim)}
+.course{display:flex;gap:4px;margin-bottom:26px} .course i{height:16px;border-radius:2px;background:var(--track)} .course i:nth-child(1){opacity:.4}.course i:nth-child(2){opacity:.65}.course i:nth-child(3){opacity:.82}
+.chk{margin-top:32px;padding:24px 26px} .chk h3{font:800 26px/1 var(--disp);margin-bottom:16px} .chk ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px} .chk li{border-top:5px solid var(--zc);padding-top:12px} .chk li b{display:block;font-weight:600;margin-bottom:4px} .chk li span{color:var(--dim)}
+ul.pts{list-style:none;color:var(--dim);max-width:72ch} ul.pts li{padding:9px 0;border-bottom:1px solid var(--line)} ul.pts li:last-child{border-bottom:0} .tips{margin-top:22px}
+.road{list-style:none} .road li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 20px;padding:15px 0;border-bottom:1px solid var(--line);align-items:baseline} .road li:first-child{border-top:2px solid var(--text)} .road b{font-weight:600} .road p{color:var(--dim);font-size:14px;max-width:70ch} .road .st{font-weight:600;font-size:14px;text-align:right}
+.be{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--text)} .be>div{padding:16px 14px 0 0} .be>div+div{padding-left:18px;border-left:1px solid var(--line)} .be .l{font-weight:600;font-size:14px} .be .num{font-size:44px;margin:8px 0 6px} .be small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.zt td:first-child{white-space:nowrap;font-weight:600} .zt i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:10px;vertical-align:-2px} h4{font-size:15px;font-weight:600;margin:26px 0 12px} .fold h4:first-child{margin-top:0}
+.pt td{vertical-align:top} .pt small{display:block;color:var(--mute);font-size:13px} .lastr .facts{margin-bottom:26px}
+@media(max-width:760px){.seg-l>div{grid-template-columns:64px 1fr 1fr;padding:14px 0} .seg-l p{grid-column:1/-1} .seg-l .num{font-size:24px} .chk{padding:20px 18px} .chk ol{grid-template-columns:1fr;gap:16px} .road li{grid-template-columns:54px minmax(0,1fr) auto;gap:4px 12px}
+  .be{grid-template-columns:1fr} .be>div,.be>div+div{display:grid;grid-template-columns:60px 104px 1fr;align-items:baseline;gap:12px;border-left:0;border-bottom:1px solid var(--line);padding:12px 0} .be .num{margin:0;font-size:34px} .cmp{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <a class="brand" href="index.html">Patrick <b>runs</b></a>
+  <nav class="nav"><a href="index.html">Today</a><a href="training-plan.html">Plan</a><a href="race.html" class="on">Race</a></nav>
+  <div class="sp"></div>
+  <button class="ib" onclick="HUB.toggleTheme()" aria-label="Switch light or dark mode" title="Light / dark">◐</button>
+</div></header>
+<main class="wrap">
+  <div id="err"></div><div id="page"></div>
+</main>
+<script src="hub.js?v=2"></script>
+<script>
+'use strict';
+const {TODAY,esc,sdt,dow,long,ps,secs,clock,ZC} = HUB, $ = id => document.getElementById(id);
+const nd = s => esc(HUB.nd(s)), split = s => { const m = String(s).match(/^(.*?)\s*\((.*)\)\s*(.*)$/); return m ? [m[1] + (m[3] && !/^;/.test(m[3]) ? ' ' + m[3] : ''), m[2] + (/^;/.test(m[3]) ? m[3] : '')] : [s, '']; };
+const fact = (v,l) => `<div><div class="num">${v}</div><small>${l}</small></div>`;
+const list = a => `<ul class="pts">${a.map(x => `<li>${nd(x)}</li>`).join('')}</ul>`;
+const fold = (t, sub, body) => `<details class="fold"><summary>${t}${sub ? `<small>${sub}</small>` : ''}</summary><div>${body}</div></details>`;
+const KM = {'5K':5,'10K':10,'15K':15,'20K':20,'Half':21.0975};
+const segKm = k => { const [a, b] = String(k).split('-').map(Number); return [a, b || a]; };
+
+const segments = r => { const P = r.plan.map(p => ({...p, len:segKm(p.km)[1] - segKm(p.km)[0] + (segKm(p.km)[1] % 1 ? .1 : 1)}));
+  return `<div class="course" aria-hidden="true">${P.map(p => `<i style="flex:${p.len}"></i>`).join('')}</div><div class="seg-l">${P.map(p => `<div><div><div class="num">${nd(p.km)}</div><small>km</small></div><div><div class="num">${nd(p.pace)}</div><small>pace per km</small></div><div><div class="num">${nd(p.hr)}</div><small>heart rate</small></div><p>${nd(p.cue.replace(' KM 10 CHECK (see rule).', ''))}</p></div>`).join('')}</div>`; };
+
+function heroOf(r, s) {
+  const [a, ap] = split(r.goalA), [b, bp] = split(r.goalB.split(';')[0]);
+  return `<section class="hero"><div class="today t-race rv"><div class="date">${long(r.date)}${r.start ? `. ${nd(r.start)}` : ''}</div><div class="ty">Next race</div><h1>${nd(s ? HUB.shortName(s.name) : r.name)}</h1>
+    <div class="facts">${fact(nd(a), `goal${ap ? `, ${nd(ap)}` : ''}`)}${fact(nd(b), `backup goal${bp ? `, ${nd(bp)}` : ''}`)}</div><p class="mute" style="margin-top:22px">${nd(r.place)}. ${nd(r.role)}.</p></div>
+    <div class="rv" style="animation-delay:.1s">${HUB.bib(r.date, s || {name:r.name, notes:`Target A: ${r.goalA}`}, `href="training-plan.html#${r.date}"`)}</div></section>
+    <section class="sec"><div class="sh"><h2>How to run it</h2></div>${segments(r)}
+    ${r.check ? `<div class="panel chk"><h3>${nd(r.check.at)}</h3><ol>${r.check.options.map((o, i) => `<li style="--zc:${[ZC[2], ZC[3], ZC[4]][i]}"><b>${nd(o.if)}</b><span>${nd(o.then)}</span></li>`).join('')}</ol></div>` : ''}
+    <div class="tips">${r.notes ? list(r.notes) : r.rule ? `<p class="notes">${nd(r.rule)}</p>` : ''}</div></section>`;
+}
+
+const road = (cps, ctx) => `<ul class="road">${cps.map(c => { const v = c.date <= TODAY ? HUB.verdict(c.date, ctx.PLAN[c.date], HUB.dayRun(ctx.RUNS, c.date), ctx.RACE.judge[c.date]) : null, n = HUB.daysUntil(c.date);
+  return `<li><span class="mute">${sdt(c.date)}</span><div><b>${nd(c.name)}</b><p>${nd(c.pass.replace(/^(Done|PASS): /, ''))}</p></div><span class="st ${v ? v.cls : 'mute'}">${v ? esc(v.label) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`}</span></li>`; }).join('')}</ul>`;
+
+// plan against what really happened, from Strava km splits
+const toS = t => { const m = String(t).match(/(\d+):(\d\d)/); return m ? +m[1]*60 + +m[2] : null; };
+const range = p => { const m = [...String(p).matchAll(/\d+:\d\d/g)].map(x => toS(x[0])); return m.length ? [Math.min(...m), Math.max(...m)] : null; };
+const hrRange = h => { h = String(h); let m; return (m = h.match(/(\d+)\s*-\s*(\d+)/)) ? [+m[1], +m[2]] : (m = h.match(/(?:up to|under)\s*(\d+)/)) ? [0, +m[1]] : (m = h.match(/(\d+)\+/)) ? [+m[1], 999] : null; };
+function review(r, run) {
+  if (!run || !run.splits?.length) return '';
+  return `<table class="cmp"><thead><tr><th>Km</th><th class="r c">Planned</th><th class="r">Ran</th><th class="r">Pace</th><th class="r c">Planned HR</th><th class="r">HR</th></tr></thead><tbody>${r.plan.map(p => { const [a, b] = segKm(p.km), ss = run.splits.filter(x => x.km >= Math.floor(a) && x.km <= Math.ceil(b) && x.dist >= .5); if (!ss.length) return '';
+    const pace = ss.reduce((t, x) => t + x.dist*secs(x), 0) / ss.reduce((t, x) => t + x.dist, 0), hs = ss.filter(x => x.hr), hr = hs.length ? hs.reduce((t, x) => t + x.hr, 0) / hs.length : null, pr = range(p.pace), z = hrRange(p.hr);
+    const pt = !pr ? ['', '—'] : pace > pr[1] + 1 ? ['hi', `${Math.round(pace - pr[1])} s slow`] : pace < pr[0] - 1 ? ['ok', `${Math.round(pr[0] - pace)} s fast`] : ['ok', 'on plan'], hc = !hr || !z ? '' : hr > z[1] ? 'bad' : hr < z[0] ? 'mute' : 'ok';
+    return `<tr><td class="v">${nd(p.km)}</td><td class="r c">${nd(p.pace)}</td><td class="r">${clock(pace)}</td><td class="r v ${pt[0]}">${pt[1]}</td><td class="r c">${nd(p.hr)}</td><td class="r ${hc}">${hr ? Math.round(hr) : '—'}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function form(A, B) {
+  const a = {...A.form}, b = {...B.form}; for (const f of [a, b]) f.ppb = +(f.power / f.hr).toFixed(2);
+  const M = [['Average HR','hr',-1,''],['Power','power',1,' W'],['Power per beat','ppb',1,''],['Cadence','cad',1,''],['Stride','stride',0,' cm'],['Ground contact','gct',-1,' ms'],['Bounce','vo',-1,' cm'],['Walking','walkSec',-1,' s']];
+  return `<table class="cmp"><thead><tr><th></th><th class="r">${esc(B.short)}</th><th class="r">${esc(A.short)}</th><th class="r">Change</th></tr></thead><tbody>${M.map(([l, k, dir, u]) => { const d = +(a[k] - b[k]).toFixed(2); return `<tr><td>${l}</td><td class="r">${b[k]}${u}</td><td class="r v">${a[k]}${u}</td><td class="r ${!dir || !d ? '' : d*dir > 0 ? 'up' : 'down'}">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}</td></tr>`; }).join('')}</tbody></table>
+    ${a.km && b.km ? `<h4>Cadence by km</h4><div class="scroll"><table><thead><tr><th>Km</th>${a.km.map(k => `<th class="r">${k.km}</th>`).join('')}</tr></thead><tbody>${[[B, b], [A, a]].map(([r, f]) => `<tr><td style="white-space:nowrap">${esc(r.short)}</td>${a.km.map((_, i) => `<td class="r">${f.km[i] ? Math.round(f.km[i].cad) : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    ${a.notes ? `<h4>What the numbers say</h4>${list(a.notes)}` : ''}${a.drills ? `<h4>Work on before the next race</h4>${list(a.drills)}` : ''}`;
+}
+
+function render(ctx) {
+  const {RACE, RUNS, PLAN} = ctx, next = RACE.races.filter(r => r.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0], past = RACE.races.filter(r => r.date < TODAY).sort((a, b) => b.date.localeCompare(a.date)), last = past[0];
+  let h = next ? heroOf(next, PLAN[next.date]) : `<h1 class="num" style="font-size:64px">No race planned</h1>`;
+  const from = last ? last.date : '0', cps = RACE.checkpoints.filter(c => c.date > from), old = RACE.checkpoints.filter(c => c.date <= from);
+  if (cps.length) h += `<section class="sec"><div class="sh"><h2>Road to race day</h2><p>The key sessions that decide the goal</p></div>${road(cps, ctx)}</section>`;
+  const B = RACE.bestEfforts;
+  if (B) h += `<section class="sec"><div class="sh"><h2>Personal bests</h2><p>Fastest stretch inside any run, from Strava</p></div><div class="be">${Object.entries(B.items).map(([k, l]) => l[0] ? `<div><div class="l">${k}</div><div class="num">${clock(l[0][0])}</div><small>${clock(l[0][0]/KM[k])}/km, ${sdt(l[0][1])}</small></div>` : '').join('')}</div></section>`;
+  h += `<section class="sec"><div class="sh"><h2>Paces and zones</h2></div><div class="two">
+    <table class="pt"><thead><tr><th>Effort</th><th>Treadmill km/h</th><th class="r">Heart rate</th></tr></thead><tbody>${RACE.paces.map(p => { const [k, ks] = split(p.k), [b, bs] = split(p.kmh.replace(', adjust to HR', '')), road = /^\d/.test(p.pace) && !/belt/.test(p.pace) ? p.pace.replace(' road', ' per km on the road') : ''; return `<tr><td class="v">${nd(k)}${road ? `<small style="font-weight:400">${nd(road)}</small>` : ''}</td><td>${nd(b)}${bs && !/HR up to/.test(bs) ? `<small>${nd(bs)}</small>` : ''}</td><td class="r">${nd(p.hr)}</td></tr>`; }).join('')}</tbody></table>
+    <table class="zt"><thead><tr><th>Zone</th><th>Heart rate</th><th>Use it for</th></tr></thead><tbody>${RACE.zones.map((z, i) => `<tr><td><i style="background:${ZC[i+1]}"></i>${i+1} ${esc(z.name)}</td><td style="white-space:nowrap">${z.lo ? `${z.lo}–${z.hi}` : `up to ${z.hi}`}</td><td>${nd(z.use)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  h += '<section class="sec">';
+  if (last) { const s = last.result || {}; h += fold(`Last race: ${esc(last.short)}`, sdt(last.date), `<div class="lastr"><div class="facts">${s.time ? fact(esc(s.time), nd(s.note || 'time')) : ''}${s.best ? fact(esc(s.best), 'Strava best 10K inside it') : ''}${s.hr ? fact(nd(s.hr.split(' avg')[0]), 'average HR') : ''}</div>${review(last, HUB.dayRun(RUNS, last.date))}${last.review ? `<h4>What to improve</h4>${list(last.review)}` : ''}</div>`); }
+  const fr = past.filter(r => r.form); if (fr.length > 1) h += fold('Running form', `${esc(fr[0].short)} against ${esc(fr[1].short)}`, form(fr[0], fr[1]));
+  if (B) { const name = d => { const r = RACE.races.find(x => x.date === d); return r ? r.short : (B.labels || {})[d] || 'Training run'; };
+    h += fold('Top 5 at each distance', '', `<div class="two" style="gap:32px 56px">${Object.entries(B.items).map(([k, l]) => `<table><thead><tr><th colspan="3" style="color:var(--text);font-weight:600">${k}</th></tr></thead><tbody>${l.map(([t, d]) => `<tr><td class="v">${clock(t)}</td><td>${esc(name(d))}</td><td class="r mute">${sdt(d)}</td></tr>`).join('')}</tbody></table>`).join('')}</div>`); }
+  const T = RACE.treadmillTable;
+  if (T) h += fold('Treadmill to road pace', '1% incline feels like the road', `<table><thead><tr><th>Belt km/h</th><th class="r">Belt pace</th><th class="r">Road, 0%</th><th class="r">Road, 1%</th><th class="r c">You use it for</th></tr></thead><tbody>${T.rows.map(r => { const m = T.marks[r.kmh.toFixed(1)]; return `<tr${m ? '' : ' class="mute"'}><td class="${m ? 'v' : ''}">${r.kmh.toFixed(1)}</td><td class="r">${r.belt}</td><td class="r">${r.eq[0]}</td><td class="r ${m ? 'v' : ''}">${r.eq[1]}</td><td class="r c">${nd(m || '')}</td></tr>`; }).join('')}</tbody></table><p class="mute" style="font-size:13px;margin-top:12px">Equal effort, from <a class="lnk" style="font-size:13px" href="${esc(T.source)}" target="_blank" rel="noopener">Hillrunner</a>. Your watch reads the belt 6–15% slow, so go by belt speed and heart rate.</p>`);
+  if (past.length) h += fold('Earlier race plans', past.map(r => esc(r.short)).join(', '), past.map(r => `<h4>${nd(r.name)}, ${sdt(r.date)}</h4><p class="notes" style="margin-bottom:16px">${nd(r.goalA)}</p>${segments(r)}`).join('') + (old.length ? `<h4>Earlier checkpoints</h4>${road(old, ctx)}` : ''));
+  $('page').innerHTML = h + '</section>';
+}
+(async () => {
+  try { const [RACE, rd, PLAN] = await Promise.all([HUB.loadRace(), HUB.loadRuns().catch(() => ({runs:[]})), HUB.loadPlan().catch(() => ({}))]); render({RACE:{judge:{}, ...RACE}, RUNS:rd.runs, PLAN}); }
+  catch (e) { console.error(e); $('err').textContent = 'Cannot load the race page: ' + e.message; $('err').style.display = 'block'; }
+})();
+</script>
+</body>
+</html>
