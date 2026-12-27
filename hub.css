@@ -65,7 +65,8 @@ a{color:inherit;text-decoration:none} button{font:inherit;color:inherit;backgrou
 
 /* one bar per km */
 .kb{display:flex;gap:3px;height:138px;align-items:stretch} .kb div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:center} .kb i{border-radius:3px 3px 0 0;min-height:4px}
-.kb b{font:800 15px/1.3 var(--disp)} .kb span{font-size:12px;color:var(--mute);margin-top:4px} .kb div:nth-child(n+13):nth-last-child(n+2) b{visibility:hidden}
+.kb b{font:800 15px/1.3 var(--disp)} .kb span{font-size:12px;color:var(--mute);margin-top:4px} .kb div:nth-child(n+13):nth-last-child(n+2) b{visibility:hidden} .kb div:first-child b{margin-right:-20px;text-align:left} .kb div:last-child b{margin-left:-20px;text-align:right}
+@media(max-width:760px){.kb b{font-size:12px} .kb:has(>div:nth-child(13)) div b{visibility:hidden} .kb:has(>div:nth-child(13)) div:is(:first-child,:last-child,:nth-child(5n)) b{visibility:visible} .kb:has(>div:nth-child(13)) div:nth-child(5n):nth-last-child(2) b{visibility:hidden}}
 
 /* fold-away extras */
 .fold{border-top:1px solid var(--line)} .fold:last-of-type{border-bottom:1px solid var(--line)} .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:14px;padding:18px 0;font:800 24px/1 var(--disp)}
@@ -78,7 +79,7 @@ td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-variant-num
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:start} .hero .bib{transform:rotate(1.4deg);transition:transform .25s} .hero .bib:hover{transform:none}
 #err{display:none;margin-bottom:20px;padding:12px 16px;border-radius:10px;border:1px solid var(--bad);color:var(--bad)}
-@media(max-width:1000px){.hero{grid-template-columns:1fr;gap:36px} .hero .bib{max-width:380px;transform:none} .two{grid-template-columns:1fr;gap:44px}}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr);gap:36px} .hero .bib{max-width:380px;transform:none} .two{grid-template-columns:1fr;gap:44px}}
 @media(max-width:760px){.hero .bib{max-width:none} td,th{padding-right:10px} td.c,th.c{display:none}}
 
 /* today */
