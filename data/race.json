@@ -71,7 +71,7 @@
     {
       "k": "HM pace (sub-2)",
       "pace": "5:36-5:40 road",
-      "kmh": "10.6 at 1% incline (or 10.8-11.0 at 0%)",
+      "kmh": "11.0-11.2 (11.4 if HR < 158)",
       "hr": "158-166"
     }
   ],
@@ -644,7 +644,7 @@
     {
       "date": "2026-12-15",
       "name": "2 x 4 km at sub-2 HM pace",
-      "pass": "Both reps at 10.6-10.8 km/h, HR 158-166"
+      "pass": "Both reps at 11.0-11.2 km/h, HR 158-166"
     },
     {
       "date": "2026-12-22",
@@ -659,7 +659,7 @@
     {
       "date": "2026-12-29",
       "name": "3 x 3 km at sub-2 HM pace",
-      "pass": "All reps at 10.6-10.8 km/h, HR 158-166, last rep controlled"
+      "pass": "All reps at 11.0-11.2 km/h, HR 158-166, last rep controlled"
     },
     {
       "date": "2027-01-03",
@@ -793,7 +793,7 @@
   },
   "treadmillTable": {
     "source": "https://www.hillrunner.com/calculators/treadmill-pace-conversions/",
-    "note": "Equivalent EFFORT on a flat road for each belt speed and incline (no wind on a treadmill makes 0% easier than the road). Converted from Hillrunner's mph / min-per-mile chart to km/h and min/km. 1% incline is about road effort at your speeds. This is effort, not what the watch shows: the FR570 wrist pace reads the belt 6-15% slow.",
+    "note": "Equivalent EFFORT on a flat road for each belt speed at no incline (no wind on a treadmill makes the belt a little easier than the road). Converted from Hillrunner's mph / min-per-mile chart to km/h and min/km. This is effort, not what the watch shows: the FR570 wrist pace reads the belt 6-15% slow.",
     "cols": [
       0,
       1
@@ -806,11 +806,9 @@
       "9.4": "Easy",
       "9.5": "Easy",
       "9.6": "Easy (top)",
-      "10.6": "HM pace (1%)",
-      "10.7": "HM pace",
-      "10.8": "HM pace",
-      "11.0": "Threshold",
-      "11.4": "10K reps",
+      "11.0": "HM pace, threshold",
+      "11.2": "HM pace",
+      "11.4": "HM pace if HR < 158, 10K reps",
       "11.5": "10K reps",
       "11.6": "10K reps",
       "11.8": "4x4",
