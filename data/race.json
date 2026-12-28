@@ -429,7 +429,7 @@
         ],
         "drills": [
           "Metronome at 170 spm for the last 2 km of Wed/Thu easy runs",
-          "Quick-feet finish in the last rep of the Dec 8 4x4 and Dec 29 3x3 km",
+          "Quick-feet finish in the last rep of the Dec 8 4x4 and Dec 30 3x3 km",
           "Drink on the move on every Sunday long run",
           "Single-leg strength (step-ups, single-leg RDL) on strength days",
           "Friday strides: light, fast feet"
@@ -657,7 +657,7 @@
       "pass": "Held 5:36-5:40 for 7 km at HR 158-166, easy finish stayed Z2"
     },
     {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "name": "3 x 3 km at sub-2 HM pace",
       "pass": "All reps at 11.0-11.2 km/h, HR 158-166, last rep controlled"
     },
@@ -1153,7 +1153,7 @@
     "2026-12-27": {
       "easyKm": 4
     },
-    "2026-12-29": {
+    "2026-12-30": {
       "qualKm": 4
     },
     "2027-01-03": {
