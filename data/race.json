@@ -57,9 +57,9 @@
       "hr": "138-153"
     },
     {
-      "k": "Threshold (Nov 3: 11.0)",
-      "pace": "5:27 on belt",
-      "kmh": "11.0, adjust to HR",
+      "k": "Threshold",
+      "pace": "5:10 on belt",
+      "kmh": "11.6, adjust to HR",
       "hr": "163-171"
     },
     {
@@ -806,11 +806,11 @@
       "9.4": "Easy",
       "9.5": "Easy",
       "9.6": "Easy (top)",
-      "11.0": "HM pace, threshold",
+      "11.0": "HM pace",
       "11.2": "HM pace",
       "11.4": "HM pace if HR < 158, 10K reps",
       "11.5": "10K reps",
-      "11.6": "10K reps",
+      "11.6": "10K reps, threshold",
       "11.8": "4x4",
       "12.0": "4x4",
       "12.3": "4x4 surge"
