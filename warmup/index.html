@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-extra="me/me.js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Warm-up | Patrick runs</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A 3D runner you can slow down, turn and tap. See when each muscle works, and how to warm up, strengthen and stretch it.">
+<meta name="theme-color" content="#d6e2e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f63a8'/%3E%3Cpath d='M7 32 13 0M17 32 20 0M27 32 27 0' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="model/body.glb" as="fetch" crossorigin>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+</head>
+<body>
+<header><a class="brand" href="#">Run Guide</a></header>
+<nav aria-label="Guide"><a href="#" data-mode="muscles">Muscles</a><a href="#pain" data-mode="pain">Pain</a><a href="#form" data-mode="form">Form</a><a href="#session" data-mode="session">Session</a></nav>
+
+<main>
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" role="img" aria-label="3D runner. Drag to turn, pinch or scroll to zoom, tap a muscle to read about it. Every muscle is also in the list."></canvas>
+    <p class="status" id="status" role="status">Loading the runner</p>
+    <div class="label good" id="labelA" hidden>Good form</div><div class="label" id="labelB" hidden></div><i class="ring" id="ring" hidden></i>
+    <div class="tip" id="tip" hidden></div>
+    <div class="views" role="group" aria-label="Turn the runner">
+      <button data-view="side">Side</button><button data-view="front">Front</button><button data-view="back">Back</button>
+    </div>
+  </div>
+
+  <section class="dock" aria-label="Stride and pace">
+    <div class="stride">
+      <div class="play">
+        <button id="play" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button>
+        <button id="slow" aria-pressed="false">Slow motion</button>
+      </div>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Point in the stride" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg id="chart" preserveAspectRatio="none" viewBox="0 0 1000 100" aria-hidden="true"><path id="area"/></svg>
+        <span class="what" id="what"></span>
+        <div class="bands" id="bands" aria-hidden="true"></div>
+        <i id="head"></i>
+      </div>
+    </div>
+    <div class="pace">
+      <label for="speed"><output id="paceOut" for="speed">5:30</output><span>min/km</span></label>
+      <input id="speed" type="range" min="2" max="7.6" step="0.02" value="3.03">
+      <dl>
+        <div><dt>Speed</dt><dd id="kmh"></dd></div>
+        <div><dt>Cadence</dt><dd id="cad"></dd></div>
+        <div><dt>Step length</dt><dd id="step"></dd></div>
+        <div><dt>Foot on ground</dt><dd id="contact"></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<script>
+  function notLoaded() {
+    document.getElementById('status').innerHTML = 'Part of the page did not load. <button onclick="location.reload()">Reload</button>';
+  }
+</script>
+<script type="module" src="js/app.js" onerror="notLoaded()"></script>
+</body>
+</html>

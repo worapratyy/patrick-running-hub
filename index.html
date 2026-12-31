@@ -81,7 +81,8 @@ function renderToday(){
   if(r) h += `<div class="facts">${fact(r.dist.toFixed(2),'km','run today')}${fact(ps(r.pM,r.pS),'/km','average pace')}${r.hr?fact(Math.round(r.hr),'bpm',`Zone ${zoneNo(r.hr,TODAY)}`):''}</div>${say(vOf(TODAY))}${HUB.kmBars(r)?`<div class="tk"><div class="cap">Heart rate, km by km</div>${HUB.kmBars(r)}</div>`:''}`;
   else if(isRun(s)) h += `<div class="facts">${s.km?fact(s.km,'km','distance'):''}${s.pace&&s.pace!=='by HR'?fact(esc(s.pace),'','pace'):''}${s.hr?fact(esc(s.hr),'','heart rate'):''}</div>`;
   if(s&&!r) h += HUB.notes(s.notes);
-  h += `<div class="go"><a class="lnk" href="training-plan.html#${TODAY}">Open in the plan →</a>${nextD?`<span class="nx">Next run: <b>${esc(shortName(PLAN[nextD].name))}</b>, ${dow(nextD)} ${sdt(nextD)}</span>`:''}</div>`;
+  const warm = s && !r && s.status!=='done' ? `<a class="lnk" href="warmup/index.html">${isRun(s)?'Start the warm-up':/strength|mobility|core/i.test(s.name)?'Start the session':'Warm-up and mobility'} →</a>` : '';
+  h += `<div class="go">${warm}<a class="lnk" href="training-plan.html#${TODAY}">Open in the plan →</a>${nextD?`<span class="nx">Next run: <b>${esc(shortName(PLAN[nextD].name))}</b>, ${dow(nextD)} ${sdt(nextD)}</span>`:''}</div>`;
   $('today').className = `today rv t-${s?s.type:'rest'}`; $('today').innerHTML = h;
   const d0 = Object.keys(PLAN).sort().find(d=>d>=TODAY && PLAN[d].type==='race' && PLAN[d].status!=='done');
   $('races').innerHTML = d0 ? HUB.bib(d0,PLAN[d0],'href="race.html"') : '<div class="panel" style="padding:24px">No race planned yet.</div>';
