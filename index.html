@@ -21,6 +21,7 @@
 .rt td{white-space:nowrap} .rt td.ses{white-space:normal} .rt .ses i{display:inline-block;width:14px;height:5px;border-radius:1px;background:var(--tc);margin-right:9px;vertical-align:2px} .rt .vd{font-weight:600} #more{margin-top:14px}
 .kp{display:flex;flex-wrap:wrap;gap:20px 48px;margin-bottom:36px} .kp .num{font-size:44px} .kp .num i{font:500 16px var(--body);color:var(--dim);margin-left:3px} .kp small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
 h4{font-size:15px;font-weight:600;margin-bottom:12px}
+.wrapd{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:32px;padding:16px 22px;border-radius:14px;background:#ff5c38;color:#1a0d08} .wrapd b{font:900 30px/1 var(--disp)} .wrapd span{font-weight:500} .wrapd i{margin-left:auto;font-style:normal;font-weight:700} .wrapd:hover i{text-decoration:underline;text-underline-offset:3px}
 #overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:300;color:var(--dim)}
 @media(max-width:1000px){.last{grid-template-columns:1fr}}
 @media(max-width:760px){.g2{grid-template-columns:1fr} .last{padding:20px 18px} .ch{padding:18px 14px 12px} .rt{font-size:14px} .kp{gap:18px 32px} .kp .num{font-size:36px}}
@@ -38,6 +39,7 @@ h4{font-size:15px;font-weight:600;margin-bottom:12px}
 <main class="wrap">
   <div id="err"></div>
   <section class="hero"><div class="today rv" id="today"></div><div class="rv" style="animation-delay:.1s" id="races"></div></section>
+  <a class="wrapd rv" style="animation-delay:.14s" href="wrapped/index.html"><b>2026 wrapped</b><span>The year in one minute, with a video to share</span><i>Watch →</i></a>
 
   <section class="sec rv" style="animation-delay:.18s">
     <div class="sh"><h2>This week</h2><p id="wkTitle"></p><div class="r num wkk" id="wkKm"></div></div>
