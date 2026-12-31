@@ -7,6 +7,7 @@ import { Rig } from './rig.js';
 import { Gait, FAULTS, MIN_SPEED, MAX_SPEED, strideAt } from './gait.js';
 import { MUSCLES, workAt } from './muscles.js';
 import { ZONES, REBUILD, STAGES, RUNWALK, zoneAt, questionsFor, advice } from './pain.js';
+import { Treadmill, FLOOR, BELT } from './treadmill.js';
 import { FORM, LABELS } from './form.js';
 import { seconds } from './session.js';
 import { MOVES, Acting } from './moves.js';
@@ -16,7 +17,7 @@ const $ = (id) => document.getElementById(id);
 const byId = new Map(MUSCLES.map((m) => [m.id, m]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wide = matchMedia('(min-width: 900px)');
-const state = { mode: 'muscles', zone: null, answer: null, stage: 'calm', watch: null, fault: null, phase: 0.02, speed: 3.03, playing: !still, slow: false, muscle: null, tab: 'warm', scrub: false };
+const state = { treadmill: false, mode: 'muscles', zone: null, answer: null, stage: 'calm', watch: null, fault: null, phase: 0.02, speed: 3.03, playing: !still, slow: false, muscle: null, tab: 'warm', scrub: false };
 const mod1 = (x) => ((x % 1) + 1) % 1;
 const effort = () => (state.speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED);
 
@@ -143,13 +144,14 @@ function route() {
   if (was !== mode && (was === 'session' || mode === 'session')) hero?.fade();
   if (was === 'session' && mode !== 'session') leaveSession();
   for (const l of document.querySelectorAll('nav a')) l.dataset.mode === mode ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current');
+  if (mode === 'form' && state.treadmill) setPlace(false); // the comparison is on the track
   setFault(); render();
   const name = (state.muscle ?? state.zone ?? state.fault)?.name ?? { muscles: '', pain: 'Where does it hurt?', session: 'Build a session', [ext?.id]: ext?.title }[mode];
   document.title = name ? name + ' | Run Guide' : 'Run Guide | See which muscles run you';
   $('tip').hidden = true;
   if (wide.matches) $('panel').scrollTop = 0;
   else if (state.muscle || state.zone) $('panel').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
-  else if (was !== mode) scrollTo({ top: 0 });
+  else if (was !== mode || mode === ext?.id) scrollTo({ top: 0 });
   if (renderer) resize();
   aim();
 }
@@ -207,8 +209,12 @@ function drawChart() {
 function pace() {
   const s = strideAt(state.speed), sec = Math.round(1000 / state.speed);
   const text = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-  $('paceOut').textContent = text; $('speed').setAttribute('aria-valuetext', `${text} minutes per kilometre`);
-  $('kmh').textContent = (state.speed * 3.6).toFixed(1) + ' km/h';
+  // a treadmill is set in km/h, a run outside is thought of in min/km
+  const kmh = (state.speed * 3.6).toFixed(1), tm = state.treadmill;
+  $('paceOut').textContent = tm ? kmh : text; $('unit').textContent = tm ? 'km/h' : 'min/km';
+  $('speed').setAttribute('aria-valuetext', tm ? `${kmh} kilometres per hour` : `${text} minutes per kilometre`);
+  $('otherName').textContent = tm ? 'Pace' : 'Speed'; $('kmh').textContent = tm ? text + ' min/km' : kmh + ' km/h';
+  for (const b of document.querySelectorAll('[data-place]')) b.setAttribute('aria-pressed', (b.dataset.place === 'treadmill') === tm);
   $('cad').textContent = Math.round(s.cad) + ' spm';
   $('step').textContent = s.step.toFixed(2) + ' m';
   $('contact').textContent = Math.round(s.contact * 1000) + ' ms';
@@ -216,7 +222,26 @@ function pace() {
   $('bands').innerHTML = [[s.duty, 'Right foot<b> down</b>', 1], [air, '<b>In the </b>air'], [s.duty, 'Left foot<b> down</b>', 1], [air, '<b>In the </b>air']]
     .map(([w, t, d]) => `<span class="${d ? 'down' : ''}" style="width:${w * 100}%">${t}</span>`).join('');
 }
-$('speed').addEventListener('input', (e) => { state.speed = +e.target.value; gait?.setSpeed(state.speed); faultGait?.setSpeed(state.speed); if (state.mode === 'form') aim(); pace(); drawChart(); numbers(); });
+/** Set the running speed in m/s everywhere it shows. */
+function setSpeed(v) {
+  state.speed = v; $('speed').value = v; gait?.setSpeed(v); faultGait?.setSpeed(v);
+  if (state.mode === 'form') aim();
+  pace(); drawChart(); numbers();
+}
+const beltSpeed = (kmh) => Math.min(BELT.max, Math.max(BELT.min, Math.round(kmh * 10) / 10)) / 3.6;
+function setPlace(treadmill) {
+  state.treadmill = treadmill; const s = $('speed');
+  [s.min, s.max, s.step] = treadmill ? [BELT.min / 3.6, BELT.max / 3.6, .1 / 3.6] : [MIN_SPEED, MAX_SPEED, .02];
+  setSpeed(treadmill ? beltSpeed(state.speed * 3.6) : state.speed);
+  if (['muscles', ext?.id].includes(state.mode) && !state.muscle) aim();
+}
+document.querySelector('.where-run').addEventListener('click', (e) => { if (e.target.dataset.place) setPlace(e.target.dataset.place === 'treadmill'); });
+for (const [id, by] of [['slower', -1], ['faster', 1]]) $(id).addEventListener('click', () => {
+  if (state.treadmill) return setSpeed(beltSpeed(state.speed * 3.6 + by * BELT.step));
+  // outside: five seconds per kilometre at a time
+  const sec = Math.round(1000 / state.speed / 5) * 5 - by * 5; setSpeed(Math.min(MAX_SPEED, Math.max(MIN_SPEED, 1000 / sec)));
+});
+$('speed').addEventListener('input', (e) => setSpeed(state.treadmill ? beltSpeed(+e.target.value * 3.6) : +e.target.value));
 $('speed').addEventListener('change', () => { if (state.mode === 'muscles' && !state.muscle) overview(); });
 function play(on) {
   state.playing = on; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
@@ -238,7 +263,7 @@ track.addEventListener('keydown', (e) => {
 const stage = $('stage'), canvas = $('view');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
-let renderer, controls, rig, gait, faultGait, palette, faultPalette, meta, ground, sun, hero, twin, standing, acting;
+let renderer, controls, rig, gait, faultGait, palette, faultPalette, meta, ground, floors, belt, sun, hero, twin, standing, acting;
 let W = 1, H = 1, shift = [0, 0], move = null, drawn = false, stand = 0;
 
 const VIEWS = { side: 80, front: 22, back: 156, hip: 118 };
@@ -265,7 +290,7 @@ function aim(view) {
     return frame({ theta: side ? 88 : 180, y: wide.matches ? .98 : .92, phi: 1.46, radius });
   }
   if (state.mode === 'session' || state.watch) {
-    const [theta, y, r] = demo.run && !state.watch ? [50, .9, 1.06] : MOVES[demo.id].look;
+    const [theta, y, r] = demo.run && !state.watch ? (demo.belt ? [48, .72, wide.matches ? 1.2 : 1.16] : [50, .9, 1.06]) : MOVES[demo.id].look;
     return frame({ theta: view ? VIEWS[view] : demo.left ? -theta : theta, y, phi: 1.42, radius: full * r * (wide.matches ? .9 : 1.02) }, view);
   }
   view ??= m?.view;
@@ -273,6 +298,8 @@ function aim(view) {
     if (z && !view) return frame({ theta: z.look[0], y: z.look[1], phi: 1.46, radius: full * z.look[2] });
     return frame({ theta: view ? VIEWS[view] : 30, y: .88, radius: full * (wide.matches ? .88 : .97) }, view);
   }
+  // the whole treadmill in the picture
+  if (!m && onBelt()) return frame({ theta: view ? VIEWS[view] : 48, y: .72, phi: 1.36, radius: full * (wide.matches ? 1.12 : 1.22) }, view);
   if (!m) return frame({ theta: view ? VIEWS[view] : null, radius: full }, view);
   const h = HEIGHTS[m.id];
   frame({ theta: view ? VIEWS[view] : null, y: h < .3 ? .32 : h * .6 + .36, phi: h < .5 ? 1.5 : 1.43, radius: full * (h < .3 ? .52 : .72) }, view);
@@ -320,6 +347,8 @@ function owners() {
 }
 
 /** Whether the body is acting out a move rather than running or standing. */
+/** Whether the runner is on the treadmill now. */
+const onBelt = () => (state.mode === 'session' ? demo.run && !!demo.belt : ['muscles', ext?.id].includes(state.mode) && state.treadmill && !state.watch);
 const acts = () => !!state.watch || (state.mode === 'session' && !demo.run);
 function glow() {
   const e = effort(), live = new Map(), chosen = state.muscle, { mode, zone } = state;
@@ -362,6 +391,9 @@ function makeGround() {
   const grad = ag.createRadialGradient(128, 128, 12, 128, 128, 126); grad.addColorStop(0, '#fff'); grad.addColorStop(.35, '#ccc'); grad.addColorStop(1, '#000');
   ag.fillStyle = grad; ag.fillRect(0, 0, 256, 256);
   ground = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map, alphaMap: new THREE.CanvasTexture(a), transparent: true, roughness: .95 }));
+  // a plain gym floor for the treadmill, fading out the same way
+  floors = { track: ground.material, gym: new THREE.MeshStandardMaterial({ color: '#b9c8ce', alphaMap: ground.material.alphaMap, transparent: true, roughness: .9 }) };
+  belt = new Treadmill(); scene.add(belt.root);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 }
 
@@ -372,7 +404,14 @@ function makeProps() {
   props.step = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, .42), mat); props.step.position.set(0, .1, .05);
   props.ball = new THREE.Mesh(new THREE.SphereGeometry(.085, 32, 20), new THREE.MeshStandardMaterial({ color: '#1f63a8', roughness: .6 }));
   props.ball.position.set(0, .45, .37);
-  for (const p of Object.values(props)) { p.castShadow = p.receiveShadow = true; p.visible = false; scene.add(p); }
+  // one in each hand, so they move with it
+  props.dumbbells = ['hand_r', 'hand_l'].map((n) => {
+    const g = new THREE.Group(), bar = new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, .16, 12), mat); g.add(bar);
+    for (const y of [-.085, .085]) { const end = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .055, 20), new THREE.MeshStandardMaterial({ color: '#12222d', roughness: .5 })); end.position.y = y; g.add(end); }
+    g.traverse((o) => { o.castShadow = true; }); g.rotation.x = Math.PI / 2; g.position.set(0, -.09, .02); g.visible = false;
+    hero.bones[rig.index.get(n)].add(g); return g;
+  });
+  for (const p of [props.step, props.ball]) { p.castShadow = p.receiveShadow = true; p.visible = false; scene.add(p); }
 }
 
 /* what is under a point: draw each pixel's cell number, height (y) and depth (z) into a few pixels */
@@ -398,10 +437,11 @@ function makePicker() {
 function pick(x, y) {
   if (state.mode === 'form' || state.mode === 'session' || state.watch) return null;
   camera.setViewOffset(W, H, shift[0] + x - P / 2, shift[1] + y - P / 2, P, P);
+  const beltShown = belt.root.visible; belt.root.visible = false;
   ground.visible = false; scene.overrideMaterial = pickMaterial; renderer.shadowMap.autoUpdate = false;
   renderer.setRenderTarget(pickTarget); renderer.clear(); renderer.render(scene, camera);
   const px = new Uint8Array(P * P * 4); renderer.readRenderTargetPixels(pickTarget, 0, 0, P, P, px);
-  renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = true; scene.overrideMaterial = null; ground.visible = true;
+  renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = true; scene.overrideMaterial = null; ground.visible = true; belt.root.visible = beltShown;
   camera.setViewOffset(W, H, shift[0], shift[1], W, H);
   let best = null, near = 1e9;
   for (let i = 0; i < P * P; i++) if (px[i * 4 + 3]) {
@@ -442,7 +482,7 @@ function pointer() {
 let before = 0;
 function tick(now) {
   const dt = Math.min(.05, (now - before) / 1000 || 0); before = now;
-  const wanted = state.mode === 'pain' ? 1 : 0;
+  const wanted = state.mode === 'pain' || (state.mode === 'session' && demo.run && demo.belt && !demo.belt.on) ? 1 : 0;
   stand = still ? wanted : THREE.MathUtils.clamp(stand + Math.sign(wanted - stand) * dt / .7, Math.min(stand, wanted), Math.max(stand, wanted));
   const calm = stand * stand * (3 - 2 * stand);
   const session = acts();
@@ -452,14 +492,16 @@ function tick(now) {
   else hero.show(gait.pose(p), calm, dt);
   twin.root.visible = form;
   const prop = session ? MOVES[demo.id].prop : null, sideOf = demo.left ? 1 : -1;
-  props.step.visible = prop === 'step'; props.step.position.x = sideOf * .1; props.ball.visible = prop === 'ball';
+  props.step.visible = prop === 'step'; props.step.position.x = sideOf * .1; props.ball.visible = prop === 'ball'; for (const d of props.dumbbells) d.visible = prop === 'dumbbells';
   const far = state.phase * gait.s.cycle * state.speed; // metres run
   if (form) {
     const side = state.fault.view === 'side', d = side ? gap() : .61;
     hero.root.position.set(side ? 0 : d, 0, side ? d : 0); twin.root.position.set(side ? 0 : -d, 0, side ? -d : 0);
     twin.show(faultGait.pose(far / state.speed / faultGait.s.cycle), 0);
   } else hero.root.position.set(0, 0, 0);
-  ground.material.map.offset.set(laneAt + (form && state.fault.view === 'back' ? .5 : 0), -(far / 5) % 1); // the track passes backwards under the runner
+  const gym = onBelt(); belt.root.visible = gym; ground.material = gym ? floors.gym : floors.track; ground.position.y = gym ? FLOOR : 0;
+  belt.update(far, state.speed * 3.6, calm < .5);
+  floors.track.map.offset.set(laneAt + (form && state.fault.view === 'back' ? .5 : 0), -(far / 5) % 1); // the track passes backwards under the runner
   if (move) {
     move.t = Math.min(1, move.t + dt / .75);
     const k = 1 - Math.pow(1 - move.t, 3), { from: a, to: b } = move, L = THREE.MathUtils.lerp;
@@ -496,7 +538,7 @@ async function addExtra() {
     ext = extend({
       moves: MOVES, seconds, go, show, mode: () => state.mode, busy: () => isLive() || !!state.watch, refresh: render,
       saved: savedSession, resume: () => { resumeSaved(); go('session'); }, start: (x) => { startSteps(x); go('session'); },
-      speed(v) { state.speed = v; $('speed').value = v; gait?.setSpeed(v); faultGait?.setSpeed(v); pace(); },
+      run(v, treadmill) { setPlace(!!treadmill); setSpeed(treadmill ? beltSpeed(v * 3.6) : v); },
     });
   } catch (e) { return console.error('Extra tab not loaded', e); }
   HOME = 'muscles';
@@ -567,10 +609,11 @@ async function start() {
   acting = new Acting(rig, meta.poses);
   setFault(); numbers(); stand = state.mode === 'pain' ? 1 : 0; aim();
   $('status').hidden = true;
+  try { delete sessionStorage.retried; } catch { /* private window */ }
   renderer.setAnimationLoop(tick);
 }
 
-initSession({ panel: $('panel'), onDemo: () => { hero?.fade(); if (state.mode !== 'muscles' && state.mode !== 'form') aim(); } });
+initSession({ panel: $('panel'), onBelt: (kmh) => setSpeed(beltSpeed(kmh)), onDemo: () => { hero?.fade(); if (state.mode !== 'muscles' && state.mode !== 'form') aim(); } });
 await addExtra();
 if (!ZONES.length) document.querySelector('nav [data-mode=pain]').remove(); // a copy without the pain guide
 play(state.playing); pace(); route();

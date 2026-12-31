@@ -71,6 +71,21 @@ export function daySteps(d, moves) {
   return out;
 }
 
+/** Belt speeds the plan names for a treadmill session, in the order it names them; empty for a run outside. */
+export function beltsOf(s) {
+  const notes = s.notes ?? ''; if (!/^treadmill/im.test(notes) || /^treadmill[^\n]*\b(or|if)\b[^\n]*park/im.test(notes) && s.type === 'long') return [];
+  const all = [...notes.matchAll(/(?<![\d.:])(\d{1,2}\.\d)(?!\d|:| ?km\b(?!\/h)| ?%)/g)].map((m) => +m[1]).filter((v) => v >= 7.5 && v <= 20);
+  return [...new Set(all)].slice(0, 6);
+}
+
+/** Start speed and speed buttons for a day. It always starts easy: at the easy speed of the nearest easy treadmill day, never faster. */
+export function beltFor(plan, day) {
+  const own = beltsOf(plan[day]); if (!own.length) return null;
+  const near = Object.keys(plan).filter((d) => plan[d].type === 'easy' && !/HM|min at/i.test(cleanName(plan[d].name)) && beltsOf(plan[d]).length).sort((a, b) => Math.abs(Date.parse(a) - Date.parse(day)) - Math.abs(Date.parse(b) - Date.parse(day)))[0];
+  const easy = near ? Math.min(...beltsOf(plan[near])) : Math.min(...own), start = Math.min(easy, own.filter((v) => v >= 8.8).sort((a, b) => a - b)[0] ?? easy);
+  return { start, speeds: [...new Set([start, ...own])].sort((a, b) => a - b) };
+}
+
 /** The session's own running speed in m/s: its belt speed, else its pace, else an easy pace. */
 export function speedOf(s) {
   const belt = (s.notes ?? '').match(/min at (1\d\.\d)(?:–(1\d\.\d))?/) ?? (s.notes ?? '').match(/\b((?:8|9|1\d)\.\d)(?:–(\d+\.\d))? km\/h/), pace = String(s.pace ?? '').match(/(\d):(\d\d)/);

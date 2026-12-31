@@ -92,6 +92,39 @@ export const MOVES = {
   hop: { name: 'Single-leg hops', cue: 'Small, quiet hops on the spot. Stop if it brings the pain back.', sided: true, loads: ['calves', 'soleus', 'quads'], look: [-52, .9, 1],
     act(t) { const u = (t / .56) % 1, air = u > .48, h = air ? .06 * Math.sin(Math.PI * (u - .48) / .52) : 0, d = air ? 0 : Math.sin(Math.PI * u / .48), f = onBall(0, air ? 26 : 26 * (1 - .75 * d)); f.at[0] += h;
       return { hip: [STAND - .025 + f.at[0] - ANKLE - .05 * d, f.at[1] - .02 * d], tilt: 5, r: f, l: { hip: 26, knee: 70, foot: -5 }, armR: CARRY, armL: CARRY }; } },
+
+  /* strength and mobility days */
+  row: { name: 'Bent-over row', cue: 'Flat back, soft knees. Pull your elbows to your hips, lower slowly.', loads: ['upper-back', 'arms'], look: [64, .8, 1.02], prop: 'dumbbells',
+    act(t) { const k = hold(t, 2.8), arm = { up: mix(56, -28, k), out: 6, elbow: mix(6, 88, k) }; return { hip: [.80, -.20], tilt: 58, neck: -14, r: flat(0), l: flat(0), armR: arm, armL: arm }; } },
+  'push-up': { name: 'Push-up', cue: 'One straight line from head to heels. Use a bench or your knees to make it easier.', loads: ['arms', 'core'], look: [64, .42, 1.02],
+    act(t) { const k = hold(t, 3, .2), a = mix(71, 83, k) * RAD, far = -.86, foot = [.135, far], leg = .82, hip = [foot[0] + leg * Math.cos(a), far + leg * Math.sin(a)];
+      // shoulders sit .5 m up the trunk; the hands stay where they were with straight arms
+      const top = [hip[0] + .47 * Math.cos(a), hip[1] + .47 * Math.sin(a)], hand = [.075, far + 1.29 * Math.sin(71 * RAD) + .02], dy = top[0] - hand[0], dz = hand[1] - top[1], d = Math.min(.505, Math.hypot(dy, dz));
+      const bend = Math.PI - Math.acos((.27 * .27 + .24 * .24 - d * d) / (2 * .27 * .24)), lead = Math.acos((.27 * .27 + d * d - .24 * .24) / (2 * .27 * d));
+      const up = (Math.atan2(dz, dy) - lead + a) / RAD, elbow = bend / RAD, arm = { up, out: 12, elbow, palm: -150, wrist: up + elbow - a / RAD - 90 };
+      return { hip, tilt: a / RAD, neck: -10, r: { hip: 0, knee: 0, foot: 18 }, l: { hip: 0, knee: 0, foot: 18 }, armR: arm, armL: arm }; } },
+  'bridge-march': { name: 'Bridge march', cue: 'Hold the bridge and lift one foot at a time. Hips stay level.', loads: ['glutes', 'hamstrings', 'core'], look: [60, .4, .95],
+    act(t) { const a = 24, p = t / 3.4 % 1 * 2, k = wave(p % 1, 1), x = p < 1 ? k : 0, y = p < 1 ? 0 : k, foot = (v) => ({ at: [ANKLE + .22 * v, .58 - .12 * v], pitch: 0 });
+      return { hip: [.105 + .5 * Math.sin(a * RAD), .22 - .5 * (1 - Math.cos(a * RAD))], tilt: -90 - a, neck: a / 2.3, r: foot(x), l: foot(y), armR: { up: -a * 1.3, out: 12, elbow: 2, palm: -110 }, armL: { up: -a * 1.3, out: 12, elbow: 2, palm: -110 } }; } },
+  'side-lunge': { name: 'Side lunge', cue: 'Wide stance. Sit into one hip, other leg straight, then change sides.', loads: ['adductors', 'glutes', 'quads'], look: [14, .8, 1.1],
+    act(t) { const p = t / 7 % 1 * 2, k = Math.min(1, 1.35 * wave(p % 1, 1)), side = p < 1 ? -1 : 1, x = side * .23 * k, y = mix(.76, .60, k), W = .42, lean = (f) => Math.atan2(f * W - x - f * .087, y - ANKLE) / RAD * f;
+      return { hip: [y, -.13 * k - .03], x, tilt: mix(8, 38, k), neck: -10 * k, r: { ...flat(0), out: lean(-1), x: -W - x }, l: { ...flat(0), out: lean(1), x: W - x }, armR: { up: mix(20, 86, k), out: -4, elbow: 30 }, armL: { up: mix(20, 86, k), out: -4, elbow: 30 } }; } },
+  'child-pose': { name: 'Child’s pose', cue: 'Sit your hips back to your heels and reach forward. Breathe into your back.', still: true, loads: ['back', 'upper-back'], look: [66, .35, .92],
+    act(t) { const k = wave(t, 7); return { hip: [mix(.27, .25, k), -.42], tilt: 88, spine: 4, neck: 4, r: { hip: 147, knee: 149, out: 8, foot: -50 }, l: { hip: 147, knee: 149, out: 8, foot: -50 }, armR: { up: 154, out: 0, elbow: 4, palm: -140, wrist: -22 }, armL: { up: 154, out: 0, elbow: 4, palm: -140, wrist: -22 } }; } },
+  'open-book': { name: 'Upper-back rotation', cue: 'On hands and knees, one hand behind your head. Turn your elbow to the ceiling, then down.', sided: true, loads: ['upper-back', 'core'], look: [-66, .5, 1.02],
+    act(t) { const k = hold(t, 5); return { hip: [.49, -.24], tilt: 86, twist: mix(14, -46, k), neck: 0, r: { hip: 86, knee: 86, foot: -40 }, l: { hip: 86, knee: 86, foot: -40 }, armL: { up: 86, out: mix(-6, 22, k), elbow: mix(6, 2, k), palm: -140, wrist: -84 }, armR: { up: 96, out: 62, elbow: 138 } }; } },
+  'hip-circles': { name: 'Standing hip circles', cue: 'Lift the knee, open it out, and draw a slow, big circle. Hold a wall.', sided: true, loads: ['hip-flexors', 'side-hip', 'glutes'], look: [-38, .95, 1.02],
+    act(t) { const a = 2 * Math.PI * t / 4.5; return { hip: [STAND, 0], l: flat(0), r: { hip: 42 - 44 * Math.cos(a), knee: 78 - 14 * Math.cos(a), out: 20 - 20 * Math.sin(a + .9), turn: 14 - 14 * Math.sin(a), foot: 0 }, armL: { up: 20, out: 60, elbow: 12 }, armR: CARRY }; } },
+  'lunge-twist': { name: 'Lunge with rotation', cue: 'Long, low lunge. Same-side arm reaches to the ceiling and your eyes follow it.', sided: true, loads: ['hip-flexors', 'upper-back', 'glutes'], look: [-62, .62, 1.06],
+    act(t) { const k = hold(t, 5); return { hip: [.46, -.04], tilt: 46, twist: mix(0, -48, k), spine: 6, neck: -6, r: flat(.36), l: onBall(-.62, 50), armL: { up: mix(56, 48, k), out: 4, elbow: 6 }, armR: { up: mix(50, 70, k), out: mix(4, 88, k), elbow: 8 } }; } },
+  'ankle-rock': { name: 'Knee-to-wall ankle rocks', cue: 'Drive your knee over your toes towards a wall. The heel stays down.', sided: true, loads: ['soleus', 'ankle'], look: [-74, .7, 1],
+    act(t) { const k = hold(t, 2.8); return { hip: [mix(.79, .75, k), mix(-.06, .10, k)], tilt: 6, r: flat(.16), l: onBall(-.42, mix(18, 34, k)), armR: WALL, armL: WALL }; } },
+  'deep-squat': { name: 'Deep squat hold', cue: 'Sit low, heels down, elbows gently pressing your knees out. Hold a post if you need to.', still: true, loads: ['adductors', 'glutes', 'soleus'], look: [44, .6, .95],
+    act(t) { const k = wave(t, 6); return { hip: [mix(.32, .30, k), -.20], tilt: 40, spine: 8, neck: -18, wide: 24, toe: 22, r: flat(0), l: flat(0), armR: { up: 74, out: -6, elbow: 84 }, armL: { up: 74, out: -6, elbow: 84 } }; } },
+  'frog-rock': { name: 'Rocking frog', cue: 'On hands and knees with your knees wide. Rock your hips back slowly and return.', loads: ['adductors'], look: [58, .45, 1.02],
+    act(t) { const k = hold(t, 5), h = mix(80, 112, k); return { hip: [mix(.44, .37, k), mix(-.18, -.36, k)], tilt: mix(88, 94, k), neck: -8, r: { hip: h, knee: h, out: 34, foot: -40 }, l: { hip: h, knee: h, out: 34, foot: -40 }, armR: { up: mix(130, 153, k), out: 0, elbow: 4, palm: -140, wrist: mix(-44, -27, k) }, armL: { up: mix(130, 153, k), out: 0, elbow: 4, palm: -140, wrist: mix(-44, -27, k) } }; } },
+  'side-reach': { name: 'Standing side reach', cue: 'Arm overhead, lean away and lengthen your whole side. Do not twist.', still: true, sided: true, loads: ['upper-back', 'core'], look: [14, 1, 1.04],
+    act(t) { const k = .6 + .4 * wave(t, 6); return { hip: [STAND, 0], wide: 4, bend: 34 * k, neck: 0, r: flat(0), l: flat(0), armR: { up: 20, out: 158, elbow: 12 }, armL: HANG }; } },
 };
 
 export class Acting {
@@ -121,18 +154,39 @@ export class Acting {
     return [(Math.atan2(dz, -dy) + lead) / RAD + tilt, knee / RAD];
   }
 
+  /** The same for a foot well out to the side: settles hip, knee and spread together until the ankle is there. */
+  spread(side, [x, y, z], pelvis, start) {
+    const { rig } = this, at = (n) => rig.index.get(`${n}_${side}`), [thigh, shin, foot] = ['thigh', 'shin', 'foot'].map(at);
+    const qp = rig.compose(this.pelvis.index, pelvis), top = rig.joints[thigh].offset.clone().sub(this.off).applyQuaternion(qp);
+    const miss = ([h, k, o]) => {
+      const v = rig.joints[foot].offset.clone().applyQuaternion(rig.compose(shin, { flexion: k })).add(rig.joints[shin].offset).applyQuaternion(rig.compose(thigh, { flexion: h, abduction: o })).applyQuaternion(qp).add(top);
+      return [x - v.x, y - v.y, z - v.z];
+    };
+    let a = [...start], m = miss(a), size = Math.hypot(...m), mu = 1e-8;
+    for (let i = 0; i < 25 && size > 1e-3; i++) {
+      const J = [0, 1, 2].map((c) => miss(a.map((v, j) => v + (j === c ? .05 : 0))).map((v, j) => (m[j] - v) / .05));
+      const A = new THREE.Matrix3().set(...J.flatMap((p, i) => J.map((q, j) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + (i === j ? mu : 0)))).invert();
+      const g = new THREE.Vector3(...J.map((p) => p[0] * m[0] + p[1] * m[1] + p[2] * m[2])).applyMatrix3(A);
+      const b = [a[0] + g.x, Math.max(1, a[1] + g.y), a[2] + g.z], n = miss(b), s = Math.hypot(...n);
+      if (s < size) { a = b; m = n; size = s; mu = Math.max(1e-9, mu / 4); } else mu *= 6;
+    }
+    return a;
+  }
+
   pose(id, t, left) {
     const m = MOVES[id];
     if (m.baked) { const p = this.baked[m.baked]; const shown = left !== !!m.other ? this.mirrored(p) : p; return { q: shown.q, root: shown.root.clone().setZ(shown.root.z + (m.shift ?? 0)) }; }
     const s = m.act(t), { rig } = this, tilt = s.tilt ?? 0, pitch = {};
     const angles = { root: { side_bend: s.roll ?? 0 }, pelvis: { flexion: tilt, side_bend: s.drop ?? 0 } };
-    for (const n of ['spine_01', 'spine_02', 'spine_03', 'spine_04', 'spine_05']) angles[n] = { flexion: (s.spine ?? 0) / 5, side_bend: -(s.drop ?? 0) / 5 };
+    for (const n of ['spine_01', 'spine_02', 'spine_03', 'spine_04', 'spine_05']) angles[n] = { flexion: (s.spine ?? 0) / 5, side_bend: ((s.bend ?? 0) - (s.drop ?? 0)) / 5, rotation: (s.twist ?? 0) / 5 };
     for (const n of ['neck_01', 'neck_02', 'head']) angles[n] = { flexion: s.neck ?? 0 };
     for (const [side, leg, arm] of [['r', s.r, s.armR], ['l', s.l, s.armL]]) {
       // a tipped pelvis lifts one hip and lowers the other; the legs stay upright under it
       const tip = (side === 'r' ? 1 : -1) * (s.drop ?? 0), out = leg.out ?? s.wide ?? 0;
-      const [hip, knee] = leg.at ? this.plant(leg.at, [s.hip[0] + .087 * Math.sin(tip * RAD), s.hip[1]], tilt, out) : [leg.hip, leg.knee];
-      angles['thigh_' + side] = { flexion: hip, abduction: out - tip, rotation: leg.turn ?? s.toe ?? 0 };
+      let spreadOut = out - tip;
+      let [hip, knee] = leg.at ? this.plant(leg.at, [s.hip[0] + .087 * Math.sin(tip * RAD), s.hip[1]], tilt, out) : [leg.hip, leg.knee];
+      if (leg.x !== undefined) [hip, knee, spreadOut] = this.spread(side, [leg.x, leg.at[0] - s.hip[0], leg.at[1] - s.hip[1]], angles.pelvis, [hip, knee, out]);
+      angles['thigh_' + side] = { flexion: hip, abduction: spreadOut, rotation: leg.turn ?? s.toe ?? 0 };
       angles['shin_' + side] = { flexion: knee };
       angles['foot_' + side] = { dorsiflexion: leg.foot ?? 0 };
       if (leg.at) pitch[side] = leg.pitch;

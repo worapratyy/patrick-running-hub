@@ -43,10 +43,12 @@
       </div>
     </div>
     <div class="pace">
-      <label for="speed"><output id="paceOut" for="speed">5:30</output><span>min/km</span></label>
-      <input id="speed" type="range" min="2" max="7.6" step="0.02" value="3.03">
+      <label for="speed"><output id="paceOut" for="speed">5:30</output><span id="unit">min/km</span></label>
+      <div class="nudge"><button id="slower" aria-label="Slower">−</button>
+      <input id="speed" type="range" min="2" max="7.6" step="0.02" value="3.03"><button id="faster" aria-label="Faster">+</button></div>
+      <div class="where-run" role="group" aria-label="Where the runner runs"><button data-place="track" aria-pressed="true">Track</button><button data-place="treadmill" aria-pressed="false">Treadmill</button></div>
       <dl>
-        <div><dt>Speed</dt><dd id="kmh"></dd></div>
+        <div><dt id="otherName">Speed</dt><dd id="kmh"></dd></div>
         <div><dt>Cadence</dt><dd id="cad"></dd></div>
         <div><dt>Step length</dt><dd id="step"></dd></div>
         <div><dt>Foot on ground</dt><dd id="contact"></dd></div>
@@ -58,6 +60,8 @@
 </main>
 <script>
   function notLoaded() {
+    // one quiet retry: usually a single file was dropped
+    try { if (!sessionStorage.retried) { sessionStorage.retried = 1; return location.reload(); } delete sessionStorage.retried; } catch { /* show the message */ }
     document.getElementById('status').innerHTML = 'Part of the page did not load. <button onclick="location.reload()">Reload</button>';
   }
 </script>

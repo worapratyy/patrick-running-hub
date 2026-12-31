@@ -1,8 +1,9 @@
 // The session screens: choose, then follow a timer. The body acts out `demo`.
 import { MOVES } from './moves.js';
+import { BELT } from './treadmill.js';
 import { TYPES, MINUTES, PARTS, plan, seconds } from './session.js';
 
-export const demo = { id: 'march', left: false, t: 0, paused: false, run: false };
+export const demo = { id: 'march', left: false, t: 0, paused: false, run: false, belt: null };
 const SAVE = 'run-guide-session', KEEP = 8 * 3600e3; // a saved session is offered for 8 hours
 const choice = { type: 'easy', mins: 20 };
 let ui, live = null, timer = 0, audio = null, sound = true, lock = null;
@@ -25,6 +26,7 @@ export function initSession(options) {
       demo() { act(value, false); for (const x of ui.panel.querySelectorAll('[data-do^=demo]')) x.setAttribute('aria-pressed', x === b); },
       start() { begin(choice.type, choice.mins, 0); }, resume() { const s = store.get(); s ? resumeSaved() : setup(); },
       pause() { toggle(); }, skip() { step(live.i + 1); }, back() { step(live.i - 1); }, done() { step(live.i + 1); },
+      belt() { useBelt(+value); }, speed() { changeBelt(+value); }, nudge() { changeBelt(live.belt.v + +value * BELT.step); }, go() { goBelt(); },
       end() { const back = live.routine?.back; finish(); back ? (location.hash = back) : setup(); }, sound() { sound = !sound; b.textContent = sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sound); if (sound) beep(880, .1); },
       again() { setup(); },
     })[what]();
@@ -42,7 +44,7 @@ function act(id, left, run = false) {
 export function startSteps({ steps, back, keep, name }) { begin(null, 0, 0, { steps, back, keep, name }); }
 export const isLive = () => !!live;
 export function savedSession() { const s = store.get(); return s && { name: s.own?.name ?? TYPES[s.type].name, back: s.own?.back ?? null }; }
-export function resumeSaved() { const s = store.get(); if (s) begin(s.type ?? null, s.mins ?? 0, s.i, s.own); }
+export function resumeSaved() { const s = store.get(); if (s) begin(s.type ?? null, s.mins ?? 0, s.i, s.own, s.belt); }
 /** Show one move on the body, or none. */
 export function watch(id) { demo.paused = false; id ? act(id, false) : ui.onDemo(); }
 /** A timed run through a list of moves from the pain guide. */
@@ -55,6 +57,7 @@ export function startRoutine(title, back, moves) {
   }
   begin(null, 0, 0, { title, back, steps });
 }
+PARTS.mobility = 'Mobility';
 const nameOf = (s) => s.name ?? MOVES[s.id].name;
 
 export function showSession() { live ? player() : setup(); }
@@ -84,21 +87,34 @@ function setup() {
 }
 
 /* ---------- doing ---------- */
-function begin(type, mins, i, routine) {
+function begin(type, mins, i, routine, belt = null) {
+  // on an iPhone: let music from other apps keep playing under the beeps
+  try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch { /* not supported */ }
   audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.();
-  live = { type, mins, routine, steps: routine?.steps ?? plan(type, mins, MOVES), i: -1, paused: false, phase: 'ready', end: 0, said: 0 };
+  live = { type, mins, routine, steps: routine?.steps ?? plan(type, mins, MOVES), i: -1, belt, paused: false, phase: 'ready', end: 0, said: 0 };
   clearInterval(timer); timer = setInterval(tick, 200);
   step(i); ui.panel.scrollTop = 0;
   if (matchMedia('(max-width: 899px)').matches) ui.panel.scrollIntoView({ block: 'start' });
 }
-function finish() { clearInterval(timer); if (live && (!live.routine || live.routine.keep)) store.set(null); live = null; demo.paused = false; lock?.release?.().catch(() => {}); lock = null; }
+function finish() { clearInterval(timer); demo.belt = null; if (live && (!live.routine || live.routine.keep)) store.set(null); live = null; demo.paused = false; lock?.release?.().catch(() => {}); lock = null; }
+
+/* The treadmill during the run. Time and distance come from the clock, so they stay right if the page sleeps or is reloaded. */
+const run = (b) => { const s = b.on ? (Date.now() - b.at) / 1000 : 0; return { secs: b.secs + s, m: b.m + s * b.v / 3.6 }; };
+const settle = (b) => { Object.assign(b, run(b), { at: Date.now() }); };
+function keepBelt() { demo.belt = live.belt; ui.onBelt(live.belt.v); save(); player(); }
+function useBelt(v) { live.belt = { v, on: false, secs: 0, m: 0, at: 0 }; keepBelt(); ui.onDemo(); }
+function changeBelt(v) { settle(live.belt); live.belt.v = Math.min(BELT.max, Math.max(BELT.min, Math.round(v * 10) / 10)); keepBelt(); }
+function goBelt() { settle(live.belt); live.belt.on = !live.belt.on; if (live.belt.on) wake(); keepBelt(); }
+function save() { if (!live.routine || live.routine.keep) store.set({ type: live.type, mins: live.mins, own: live.routine, i: live.i, belt: live.belt, at: Date.now() }); }
 
 /** Go to step i, starting `late` seconds in when the timer ran on in the background. */
 function step(i, late = 0) {
   if (i >= live.steps.length) return complete();
   live.i = Math.max(0, i); live.paused = false; demo.paused = false;
   const s = live.steps[live.i];
-  if (!live.routine || live.routine.keep) store.set({ type: live.type, mins: live.mins, own: live.routine, i: live.i, at: Date.now() });
+  live.belt = s.part !== 'run' ? null : live.belt ?? (s.belt ? { v: s.belt, on: false, secs: 0, m: 0, at: 0 } : null);
+  demo.belt = live.belt; if (live.belt) ui.onBelt(live.belt.v);
+  save();
   if (s.part === 'run') { live.phase = 'run'; act('march', false, true); }
   else { live.phase = 'ready'; live.end = performance.now() + (s.ready - late) * 1000; act(s.id, s.side === 'left'); wake(); }
   live.said = 0; player(); tick();
@@ -109,6 +125,10 @@ function toggle() {
   player();
 }
 function tick() {
+  if (live?.phase === 'run' && live.belt) {
+    const { secs, m } = run(live.belt), t = ui.panel.querySelector('#ran'), d = ui.panel.querySelector('#km');
+    if (t) { t.textContent = mmss(secs); d.textContent = (m / 1000).toFixed(2); }
+  }
   if (!live || live.paused || live.phase === 'run') return;
   const s = live.steps[live.i], left = (live.end - performance.now()) / 1000;
   if (left <= 0) {
@@ -123,6 +143,14 @@ function tick() {
   const rest = ui.panel.querySelector('#rest'); if (rest) rest.textContent = mmss(seconds(live.steps) - done) + ' left';
 }
 
+function treadmill(s) {
+  const b = live.belt; if (!b) return `<button class="plain-btn" data-do="belt:9">Running on a treadmill?</button>`;
+  const { secs, m } = run(b), pace = 3600 / b.v;
+  return `<div class="belt"><div class="belt-speed"><button data-do="nudge:-1" aria-label="Slower">−</button><p><b>${b.v.toFixed(1)}</b><span>km/h, ${mmss(Math.round(pace))} min/km</span></p><button data-do="nudge:1" aria-label="Faster">+</button></div>
+    ${s.belts?.length ? `<div class="chips" role="group" aria-label="Speeds from your plan">${s.belts.map((v) => `<button data-do="speed:${v}" aria-pressed="${v === b.v}">${v.toFixed(1)}</button>`).join('')}</div>` : ''}
+    <dl><div><dt>Time</dt><dd id="ran">${mmss(secs)}</dd></div><div><dt>Distance</dt><dd><span id="km">${(m / 1000).toFixed(2)}</span> km</dd></div></dl>
+    <button class="plain-btn" data-do="go">${b.on ? 'Pause the belt' : secs ? 'Start the belt again' : 'Start the belt'}</button></div>`;
+}
 const label = (s) => (s.part === 'run' ? 'Your run' : nameOf(s) + (s.side ? `, ${s.side} side` : ''));
 function player() {
   if (!ui.panel.isConnected || document.body.dataset.mode !== 'session') return;
@@ -130,9 +158,9 @@ function player() {
   const top = `<div class="where"><span>${live.routine?.title ?? PARTS[s.part]}${s.round ? `, round ${s.round} of ${s.rounds}` : ''}</span><span id="rest"></span></div><div class="line"><i id="line" style="transform:scaleX(${seconds(live.steps.slice(0, live.i)) / seconds(live.steps)})"></i></div>`;
   const foot = `<p class="next">${next ? 'Next: ' + label(next) : 'Last one'}</p><div class="foot"><button data-do="end">End session</button><button data-do="sound" aria-pressed="${sound}">${sound ? 'Sound on' : 'Sound off'}</button></div>`;
   ui.panel.innerHTML = s.part === 'run'
-    ? `<div class="player">${top}<h1>Go for your run</h1><p class="cue">${s.text ? esc(s.text) : TYPES[live.type].run}</p>${s.lines?.length ? `<ul class="signs">${s.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}<p class="cue">You can lock your phone. This page keeps your place for 8 hours.</p><button class="big" data-do="done">I’m back</button>${foot}</div>`
+    ? `<div class="player">${top}<h1>Go for your run</h1>${live.belt ? treadmill(s) : ''}<p class="cue">${s.text ? esc(s.text) : TYPES[live.type].run}</p>${s.lines?.length ? `<ul class="signs">${s.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${live.belt ? '' : treadmill(s)}<p class="cue">You can lock your phone. This page keeps your place for 8 hours.</p><button class="big" data-do="done">I’m back</button>${foot}</div>`
     : `<div class="player">${top}<h1>${nameOf(s)}</h1><p class="cue">${s.cue ?? MOVES[s.id].cue}</p>
-       <div class="clock ${live.phase}"><b id="count" role="timer" aria-live="off">${Math.max(1, Math.ceil((live.paused ? live.left : live.end - performance.now()) / 1000))}</b><span>${live.paused ? 'Paused' : live.phase === 'ready' ? (s.side === 'left' ? 'Switch sides' : 'Get ready') : s.side ? s.side[0].toUpperCase() + s.side.slice(1) + ' side' : MOVES[s.id].still ? 'Hold' : 'Go'}</span></div>
+       <div class="clock ${live.phase}"><b id="count" role="timer" aria-live="off">${Math.max(1, Math.ceil((live.paused ? live.left : live.end - performance.now()) / 1000))}</b><span>${live.paused ? 'Paused' : live.phase === 'ready' ? (s.side === 'left' ? 'Switch sides' : s.ready > 12 ? 'Rest, then go' : 'Get ready') : s.side ? s.side[0].toUpperCase() + s.side.slice(1) + ' side' : MOVES[s.id].still ? 'Hold' : 'Go'}</span></div>
        <div class="controls"><button data-do="back" ${live.i ? '' : 'disabled'}>Back</button><button class="main" data-do="pause">${live.paused ? 'Resume' : 'Pause'}</button><button data-do="skip">Skip</button></div>${foot}</div>`;
   if (had) ui.panel.querySelector(`[data-do="${had}"]`)?.focus({ preventScroll: true });
 }

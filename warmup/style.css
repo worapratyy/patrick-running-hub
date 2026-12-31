@@ -28,7 +28,7 @@ header{position:absolute;z-index:5;top:0;left:0;padding:calc(20px + env(safe-are
 .label{position:absolute;left:0;top:0;padding:5px 11px;border-radius:6px;background:var(--hot);color:#fff;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none} .label.good{background:var(--ink)}
 .ring{position:absolute;left:0;top:0;width:54px;height:54px;border:4px solid var(--ink);border-radius:50%;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff;pointer-events:none}
 nav{display:flex;z-index:6} nav a{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:16px;color:var(--soft);text-decoration:none} nav a:hover{color:var(--ink)} nav [aria-current]{color:var(--ink)}
-[data-mode=pain] .dock,[data-mode=session] .dock,[data-mode=today] .dock,[data-mode=form] .views{display:none}
+[data-mode=pain] .dock,[data-mode=session] .dock,[data-mode=today] .dock,[data-mode=form] .views,[data-mode=form] .where-run{display:none}
 
 .stage::after{content:'';position:absolute;inset:0 0 auto;height:84px;background:linear-gradient(var(--haze-2) 45%,transparent);pointer-events:none} .views{z-index:1}
 .label,.ring,.tip{z-index:1}
@@ -51,7 +51,7 @@ nav{display:flex;z-index:6} nav a{display:flex;align-items:center;min-height:44p
 .bands .down::before{background:var(--track)}
 #head{position:absolute;top:0;bottom:22px;left:0;width:2px;margin-left:-1px;background:var(--ink)}
 #head::after{content:'';position:absolute;bottom:-3px;left:-6px;width:14px;height:14px;border-radius:50%;background:var(--ink)}
-.pace{margin-top:14px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:18px;row-gap:8px}
+.pace{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:18px;row-gap:8px}
 .pace label{display:flex;align-items:baseline;gap:7px;min-width:138px}
 #paceOut{font-weight:800;font-stretch:112%;font-size:34px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums} .pace label span{font-size:14px;color:var(--soft)}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;cursor:pointer}
@@ -60,6 +60,11 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
 dl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 26px;font-size:14px} dl div{display:flex;gap:7px} dt{color:var(--soft)} dd{font-weight:600;font-variant-numeric:tabular-nums}
+
+.where-run{display:inline-flex;justify-self:start;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden} .where-run button{min-height:44px;padding:0 16px;font-weight:600;font-size:15px} .where-run [aria-pressed=true]{background:var(--ink);color:#fff}
+.nudge{min-width:0;display:flex;align-items:center;gap:10px} .nudge button,.belt-speed button{flex:none;width:46px;height:46px;border:1.5px solid var(--ink);border-radius:50%;font-weight:700;font-size:24px;line-height:1;text-align:center} .nudge button:active,.belt-speed button:active{background:var(--ink);color:#fff}
+.belt{margin-top:14px} .belt-speed{display:flex;align-items:center;justify-content:space-between;gap:12px} .belt-speed button{width:60px;height:60px;font-size:30px} .belt-speed p{text-align:center} .belt-speed b{display:block;font-weight:800;font-stretch:118%;font-size:68px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums} .belt-speed span{font-size:14px;color:var(--soft)}
+.belt .chips{justify-content:center;margin:12px 0} .belt dl{justify-content:center;font-size:17px;margin:10px 0}
 
 /* words */
 .panel h1{font-weight:800;font-stretch:112%;font-size:clamp(34px,4vw,44px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
@@ -93,6 +98,8 @@ table{width:100%;margin-top:20px;border-collapse:collapse;font-size:15px} th,td{
 
 .list button:not(:has(.bar)){grid-template-columns:1fr auto} .list button>span:not(.bar){font-weight:500;font-size:14px;color:var(--soft)}
 .list [data-show][aria-pressed=true]{color:var(--track);border-color:var(--track)} [data-mode=today] .where{margin-bottom:10px}
+
+.chips button:disabled{opacity:.4;cursor:not-allowed}
 
 /* rebuild plan */
 .plan{max-width:none;color:var(--ink);font-size:16px;margin-top:20px} .plan summary{min-height:52px} .plan summary h2{margin:0;display:inline} .plan .tabs{margin-top:6px;gap:18px} .plan .tabs button{font-size:16px}
@@ -131,6 +138,7 @@ a.big{display:grid;place-items:center;text-decoration:none}
   nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)} nav a{flex:1;justify-content:center;min-height:54px;border-top:3px solid transparent} nav [aria-current]{border-color:var(--track)}
   .player .cue{font-size:15px;line-height:1.4;margin-top:4px} .player .line{margin-bottom:10px} .player{padding-top:0} .clock{margin:4px 0} .clock b{font-size:68px} .controls{margin-top:8px} .controls button{min-height:52px} .next{margin-top:8px;font-size:15px}
   [data-mode=session] .panel{padding-top:16px}
+  .pace{grid-template-columns:auto 1fr} .pace .where-run{grid-column:1/-1} .player .belt{margin-top:6px} .player .belt-speed b{font-size:56px}
   .bands b{display:none}
   .dock{padding:16px 16px 6px} .panel{scroll-margin-top:max(50svh,300px);min-height:50svh;padding:22px 16px calc(100px + env(safe-area-inset-bottom))}
   dl{gap:4px 20px}
