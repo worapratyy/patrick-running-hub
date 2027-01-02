@@ -1162,5 +1162,43 @@
     "2027-01-05": {
       "qualKm": 5
     }
+  },
+  "shoes": {
+    "updated": "2027-01-02",
+    "note": "km from Strava gear; life is a rough estimate from reviews, so retire earlier if the foam feels flat or aches start. Until the Novablast arrives, easy runs stay in the Megablast. Easy shoes US 9.5, long and race shoes US 10 with heel-lock lacing.",
+    "items": [
+      {
+        "name": "Metaspeed Edge",
+        "size": "US 10",
+        "use": "Races, plus one race-pace rehearsal before each race",
+        "km": 142.7,
+        "life": 400,
+        "stravaId": "30378676"
+      },
+      {
+        "name": "Megablast",
+        "size": "US 10",
+        "use": "Long runs and quality (4×4, threshold, 400s)",
+        "km": 133.0,
+        "life": 800,
+        "stravaId": "35285988"
+      },
+      {
+        "name": "Novablast 6",
+        "size": "US 9.5",
+        "use": "Daily easy runs (Wed, Fri). Buy after Pocari",
+        "km": null,
+        "life": 600,
+        "status": "to buy"
+      },
+      {
+        "name": "Gel-Slowcush",
+        "size": "US 9.5",
+        "use": "Walks and recovery runs",
+        "km": 30.1,
+        "life": 600,
+        "stravaId": "35289446"
+      }
+    ]
   }
 }
